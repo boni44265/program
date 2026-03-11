@@ -80,6 +80,53 @@ app.post('/api/chat/reset', (req, res) => {
   }
 });
 
+// ========== Chat History API ==========
+
+app.get('/api/chat/sessions', (req, res) => {
+  try {
+    const sessionsArr = [];
+    for (const [id, s] of chatbot.sessions) {
+      sessionsArr.push({
+        userId: id,
+        state: s.state,
+        language: s.language,
+        messageCount: s.messageCount,
+        historyLength: s.history.length,
+        createdAt: s.createdAt,
+        lastActive: s.lastActive
+      });
+    }
+    sessionsArr.sort((a, b) => new Date(b.lastActive) - new Date(a.lastActive));
+    res.json({
+      total: sessionsArr.length,
+      sessions: sessionsArr
+    });
+  } catch (err) {
+    console.error('[Sessions Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.get('/api/chat/history/:userId', (req, res) => {
+  try {
+    const uid = String(req.params.userId).slice(0, 50).replace(/[^a-zA-Z0-9_\-@.+]/g, '');
+    const session = chatbot.sessions.get(uid);
+    if (!session) return res.status(404).json({ error: 'Session not found' });
+    res.json({
+      userId: uid,
+      state: session.state,
+      language: session.language,
+      messageCount: session.messageCount,
+      createdAt: session.createdAt,
+      lastActive: session.lastActive,
+      history: session.history
+    });
+  } catch (err) {
+    console.error('[History Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // ========== Orders API ==========
 
 app.get('/api/orders', (req, res) => res.json(orderManager.getAllOrders()));
