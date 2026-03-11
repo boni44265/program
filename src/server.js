@@ -13,9 +13,23 @@ const shipping = require('./shipping');
 const leadFunnel = require('./leadFunnel');
 const webhooks = require('./webhooks');
 const whatsappGraphApi = require('./whatsappGraphApi');
+const mongoose = require('mongoose');
+require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Connect to MongoDB
+if (process.env.MONGO_URI) {
+  mongoose.connect(process.env.MONGO_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  })
+  .then(() => console.log('Successfully connected to MongoDB Atlas!'))
+  .catch((err) => console.error('Error connecting to MongoDB Atlas:', err));
+} else {
+  console.log('No MONGO_URI provided in environment. Skipping database connection.');
+}
 
 // Security headers
 app.use((req, res, next) => {
