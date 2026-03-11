@@ -61,7 +61,8 @@ function recordPurchase(phone, order) {
 function recordBrowse(phone, brand) {
   const c = getOrCreateCustomer(phone);
   c.tags.add('browsed_' + brand);
-  const interest = brand === 'apple' ? 'Apple iPhone' : brand === 'samsung' ? 'Samsung Galaxy' : 'Google Pixel';
+  const brandNames = { apple: 'Apple iPhone', samsung: 'Samsung Galaxy', pixel: 'Google Pixel' };
+  const interest = brandNames[brand] || brand;
   if (!c.interests.includes(interest)) c.interests.push(interest);
   c.leadScore = Math.min(100, c.leadScore + 5);
   if (c.segment === 'new_lead') c.segment = 'interested';
@@ -104,7 +105,7 @@ function getAnalytics() {
   const totalRevenue = all.reduce((sum, c) => sum + c.totalSpent, 0);
   const avgLeadScore = totalCustomers ? Math.round(all.reduce((s, c) => s + c.leadScore, 0) / totalCustomers) : 0;
   const topInterests = {};
-  all.forEach(c => c.interests.forEach(i => { topInterests[i] = (topInterests[i] || 0) + 1; }));
+  all.forEach(c => (c.interests || []).forEach(i => { topInterests[i] = (topInterests[i] || 0) + 1; }));
 
   return {
     totalCustomers,

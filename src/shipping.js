@@ -23,10 +23,12 @@ function generateAWB() {
 }
 
 function checkServiceability(pincode) {
-  const pin = parseInt(pincode);
-  if (isNaN(pin) || pincode.length !== 6) {
+  const pinStr = String(pincode).trim();
+  if (!/^\d{6}$/.test(pinStr)) {
     return { serviceable: false, message: 'Invalid pincode' };
   }
+
+  const pin = parseInt(pinStr, 10);
 
   // Check metro cities
   const metroPrefixes = [110, 400, 560, 600, 700, 500, 411, 380, 302, 226];
@@ -130,7 +132,8 @@ function getAllShipments() {
 }
 
 function extractPincode(address) {
-  const match = String(address).match(/\b(\d{6})\b/);
+  if (!address) return null;
+  const match = String(address).match(/(\d{6})/);
   return match ? match[1] : null;
 }
 

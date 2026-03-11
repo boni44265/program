@@ -88,7 +88,18 @@ function assignConversation(customerId, context = {}) {
   }
 
   if (!bestAgent) {
-    bestAgent = online[0]; // fallback to first available
+    // All online agents are at max capacity — queue instead
+    const ticket = {
+      id: 'TKT-' + String(handoffQueue.length + 1).padStart(4, '0'),
+      customerId,
+      context,
+      priority: priority || 'normal',
+      status: 'queued',
+      createdAt: new Date(),
+      assignedTo: null
+    };
+    handoffQueue.push(ticket);
+    return { assigned: false, ticket, message: 'All agents are at capacity. You are in queue.' };
   }
 
   const conv = {

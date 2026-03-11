@@ -1,15 +1,23 @@
 // Evaara Order Manager (in-memory for demo; use DB in production)
 const { v4: uuidv4 } = require('uuid');
+const crypto = require('crypto');
 
 const orders = new Map();
 
 function generateOrderId() {
-  const num = String(Math.floor(100000 + Math.random() * 900000));
+  const num = crypto.randomInt(100000, 999999);
   return `EVA-${num}`;
 }
 
 function createOrder({ product, customerName, customerPhone, customerAddress }) {
-  const orderId = generateOrderId();
+  if (!product || !customerName || !customerPhone || !customerAddress) {
+    throw new Error('Missing required order fields');
+  }
+  let orderId = generateOrderId();
+  // Ensure uniqueness
+  while (orders.has(orderId)) {
+    orderId = generateOrderId();
+  }
   const order = {
     orderId,
     product,

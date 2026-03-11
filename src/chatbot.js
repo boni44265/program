@@ -13,9 +13,24 @@ const webhooks = require('./webhooks');
 const { detectLanguage, t } = require('./i18n');
 
 const sessions = new Map();
+const MAX_SESSIONS = 10000;
+const SESSION_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+function cleanStaleSessions() {
+  const now = Date.now();
+  for (const [id, s] of sessions) {
+    if (now - s.lastActive.getTime() > SESSION_TTL) {
+      sessions.delete(id);
+    }
+  }
+}
 
 function getSession(userId) {
   if (!sessions.has(userId)) {
+    // Evict stale sessions if limit reached
+    if (sessions.size >= MAX_SESSIONS) {
+      cleanStaleSessions();
+    }
     sessions.set(userId, {
       state: 'WELCOME',
       data: { _userId: userId },
@@ -29,6 +44,10 @@ function getSession(userId) {
   const s = sessions.get(userId);
   s.lastActive = new Date();
   s.messageCount++;
+  // Cap history to avoid unbounded memory growth
+  if (s.history.length > 200) {
+    s.history = s.history.slice(-100);
+  }
   return s;
 }
 
@@ -50,14 +69,13 @@ function handleMessage(userId, rawMessage) {
   let replyType = 'text';
 
   // Language switch commands
-  if (lower === 'hindi' || lower === 'हिंदी' || lower === '7') {
-    if (session.state === 'MAIN_MENU' && lower === '7' || lower === 'hindi' || lower === 'हिंदी') {
-      session.language = session.language === 'hi' ? 'en' : 'hi';
-      const newLang = session.language;
-      reply = t('language_switched', newLang) + '\n\n' + t('main_menu', newLang);
-      session.history.push({ role: 'bot', text: reply, time: new Date() });
-      return { reply, quickReplies: getQuickReplies(session.state, newLang), replyType };
-    }
+  if (lower === 'hindi' || lower === 'हिंदी' || (lower === '7' && session.state === 'MAIN_MENU')) {
+    session.language = session.language === 'hi' ? 'en' : 'hi';
+    const newLang = session.language;
+    session.state = 'MAIN_MENU';
+    reply = t('language_switched', newLang) + '\n\n' + t('main_menu', newLang);
+    session.history.push({ role: 'bot', text: reply, time: new Date() });
+    return { reply, quickReplies: getQuickReplies(session.state, newLang), replyType };
   }
 
   // Global commands
@@ -319,8 +337,8 @@ function handleProductAction(session, input, lang) {
         `💰 Price: ₹${session.data.product.price.toLocaleString('en-IN')} (COD)\n\n` +
         `Let's collect your details.\n\n` + t('enter_name', lang);
     case '2': case 'back':
-      session.state = 'BROWSE_MODELS';
-      return handleBrandSelection({ data: { _userId: session.data._userId }, state: '' }, session.data.brand === 'apple' ? '1' : session.data.brand === 'samsung' ? '2' : '3', lang);
+      session.state = 'BROWSE_BRAND';
+      return handleBrandSelection(session, session.data.brand === 'apple' ? '1' : session.data.brand === 'samsung' ? '2' : '3', lang);
     case '3': case 'menu':
       session.state = 'MAIN_MENU';
       return t('main_menu', lang);

@@ -14,26 +14,70 @@ const webhooks = require('./webhooks');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Rate limiting (simple in-memory)
+const rateLimitMap = new Map();
+const RATE_LIMIT_WINDOW = 60000; // 1 minute
+const RATE_LIMIT_MAX = 100; // max requests per window
+
+function rateLimit(req, res, next) {
+  const key = req.ip;
+  const now = Date.now();
+  const entry = rateLimitMap.get(key);
+  if (!entry || now - entry.start > RATE_LIMIT_WINDOW) {
+    rateLimitMap.set(key, { start: now, count: 1 });
+    return next();
+  }
+  entry.count++;
+  if (entry.count > RATE_LIMIT_MAX) {
+    return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+  }
+  next();
+}
+
+app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use('/api', rateLimit);
 
 // ========== Chat API ==========
 
 app.post('/api/chat', (req, res) => {
-  const { userId, message } = req.body;
-  if (!userId || !message) {
-    return res.status(400).json({ error: 'userId and message are required' });
+  try {
+    const { userId, message } = req.body;
+    if (!userId || !message) {
+      return res.status(400).json({ error: 'userId and message are required' });
+    }
+    const sanitizedUserId = String(userId).slice(0, 50).replace(/[^a-zA-Z0-9_\-@.+]/g, '');
+    const sanitizedMessage = String(message).slice(0, 500);
+    if (!sanitizedUserId) {
+      return res.status(400).json({ error: 'Invalid userId' });
+    }
+    const result = chatbot.handleMessage(sanitizedUserId, sanitizedMessage);
+    res.json({ reply: result.reply, quickReplies: result.quickReplies, replyType: result.replyType, timestamp: new Date() });
+  } catch (err) {
+    console.error('[Chat Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
-  const sanitized = String(message).slice(0, 500);
-  const result = chatbot.handleMessage(userId, sanitized);
-  res.json({ reply: result.reply, quickReplies: result.quickReplies, replyType: result.replyType, timestamp: new Date() });
 });
 
 app.post('/api/chat/reset', (req, res) => {
-  const { userId } = req.body;
-  if (!userId) return res.status(400).json({ error: 'userId is required' });
-  chatbot.resetSession(userId);
-  res.json({ success: true });
+  try {
+    const { userId } = req.body;
+    if (!userId) return res.status(400).json({ error: 'userId is required' });
+    chatbot.resetSession(String(userId));
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[Reset Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 // ========== Orders API ==========
@@ -57,21 +101,42 @@ app.get('/webhook', (req, res) => {
 });
 
 app.post('/webhook', (req, res) => {
-  const body = req.body;
-  if (body.object === 'whatsapp_business_account') {
-    const entries = body.entry || [];
-    for (const entry of entries) {
-      for (const change of (entry.changes || [])) {
-        for (const msg of (change.value?.messages || [])) {
-          if (msg.type === 'text') {
-            const result = chatbot.handleMessage(msg.from, msg.text?.body || '');
-            console.log(`[Webhook] ${msg.from}: ${result.reply.substring(0, 80)}...`);
+  try {
+    // In production: verify X-Hub-Signature-256 header from Meta
+    const appSecret = process.env.APP_SECRET;
+    if (appSecret) {
+      const crypto = require('crypto');
+      const signature = req.headers['x-hub-signature-256'];
+      if (!signature) {
+        return res.sendStatus(401);
+      }
+      const expectedSig = 'sha256=' + crypto.createHmac('sha256', appSecret).update(JSON.stringify(req.body)).digest('hex');
+      if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
+        return res.sendStatus(401);
+      }
+    }
+
+    const body = req.body;
+    if (body.object === 'whatsapp_business_account') {
+      const entries = body.entry || [];
+      for (const entry of entries) {
+        for (const change of (entry.changes || [])) {
+          for (const msg of (change.value?.messages || [])) {
+            if (msg.type === 'text' && msg.from && msg.text?.body) {
+              const from = String(msg.from).slice(0, 20);
+              const text = String(msg.text.body).slice(0, 500);
+              const result = chatbot.handleMessage(from, text);
+              console.log(`[Webhook] ${from}: ${result.reply.substring(0, 80)}...`);
+            }
           }
         }
       }
     }
+    res.sendStatus(200);
+  } catch (err) {
+    console.error('[Webhook Error]', err.message);
+    res.sendStatus(200); // Always 200 to avoid Meta retries
   }
-  res.sendStatus(200);
 });
 
 // ========== CRM API ==========
@@ -85,11 +150,22 @@ app.get('/api/crm/segments', (req, res) => res.json(crm.getSegmentCounts()));
 app.get('/api/broadcast/templates', (req, res) => res.json(broadcast.getTemplates()));
 app.get('/api/broadcast/campaigns', (req, res) => res.json(broadcast.getCampaigns()));
 app.post('/api/broadcast/send', (req, res) => {
-  const { name, templateName, targetSegment, targetTag, message } = req.body;
-  if (!name || !message) return res.status(400).json({ error: 'name and message are required' });
-  const campaign = broadcast.createCampaign({ name, templateName, targetSegment, targetTag, message });
-  webhooks.triggerEvent('CAMPAIGN_SENT', { campaignId: campaign.id, name: campaign.name, recipients: campaign.totalRecipients });
-  res.json(campaign);
+  try {
+    const { name, templateName, targetSegment, targetTag, message } = req.body;
+    if (!name || !message) return res.status(400).json({ error: 'name and message are required' });
+    const campaign = broadcast.createCampaign({
+      name: String(name).slice(0, 100),
+      templateName: templateName ? String(templateName).slice(0, 100) : undefined,
+      targetSegment: targetSegment ? String(targetSegment).slice(0, 50) : undefined,
+      targetTag: targetTag ? String(targetTag).slice(0, 50) : undefined,
+      message: String(message).slice(0, 1000)
+    });
+    webhooks.triggerEvent('CAMPAIGN_SENT', { campaignId: campaign.id, name: campaign.name, recipients: campaign.totalRecipients });
+    res.json(campaign);
+  } catch (err) {
+    console.error('[Broadcast Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 // ========== Sheets Sync API ==========
@@ -104,11 +180,18 @@ app.get('/api/agents/online', (req, res) => res.json(agentManager.getOnlineAgent
 app.get('/api/agents/inbox', (req, res) => res.json(agentManager.getInboxStats()));
 
 app.post('/api/agents/status', (req, res) => {
-  const { agentId, status } = req.body;
-  if (!agentId || !status) return res.status(400).json({ error: 'agentId and status required' });
-  const agent = agentManager.setAgentStatus(agentId, status);
-  if (!agent) return res.status(404).json({ error: 'Agent not found' });
-  res.json(agent);
+  try {
+    const { agentId, status } = req.body;
+    if (!agentId || !status) return res.status(400).json({ error: 'agentId and status required' });
+    const validStatuses = ['online', 'offline', 'busy'];
+    if (!validStatuses.includes(status)) return res.status(400).json({ error: 'Invalid status. Must be: ' + validStatuses.join(', ') });
+    const agent = agentManager.setAgentStatus(String(agentId), status);
+    if (!agent) return res.status(404).json({ error: 'Agent not found' });
+    res.json(agent);
+  } catch (err) {
+    console.error('[Agent Status Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 app.get('/api/agents/conversations', (req, res) => res.json(agentManager.getAllConversations()));
@@ -116,17 +199,29 @@ app.get('/api/agents/conversations/active', (req, res) => res.json(agentManager.
 app.get('/api/agents/queue', (req, res) => res.json(agentManager.getQueue()));
 
 app.post('/api/agents/resolve', (req, res) => {
-  const { conversationId, resolution } = req.body;
-  const conv = agentManager.resolveConversation(conversationId, resolution);
-  if (!conv) return res.status(404).json({ error: 'Conversation not found' });
-  res.json(conv);
+  try {
+    const { conversationId, resolution } = req.body;
+    if (!conversationId) return res.status(400).json({ error: 'conversationId required' });
+    const conv = agentManager.resolveConversation(String(conversationId), String(resolution || ''));
+    if (!conv) return res.status(404).json({ error: 'Conversation not found' });
+    res.json(conv);
+  } catch (err) {
+    console.error('[Resolve Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 app.post('/api/agents/transfer', (req, res) => {
-  const { conversationId, newAgentId } = req.body;
-  const conv = agentManager.transferConversation(conversationId, newAgentId);
-  if (!conv) return res.status(400).json({ error: 'Transfer failed' });
-  res.json(conv);
+  try {
+    const { conversationId, newAgentId } = req.body;
+    if (!conversationId || !newAgentId) return res.status(400).json({ error: 'conversationId and newAgentId required' });
+    const conv = agentManager.transferConversation(String(conversationId), String(newAgentId));
+    if (!conv) return res.status(400).json({ error: 'Transfer failed' });
+    res.json(conv);
+  } catch (err) {
+    console.error('[Transfer Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 // ========== Shipping API ==========
@@ -160,40 +255,64 @@ app.get('/api/webhooks/events', (req, res) => res.json(webhooks.getEventLog()));
 app.get('/api/webhooks/types', (req, res) => res.json(webhooks.getEventTypes()));
 
 app.post('/api/webhooks/register', (req, res) => {
-  const { url, events, name } = req.body;
-  if (!url || !events) return res.status(400).json({ error: 'url and events required' });
-  res.json(webhooks.registerWebhook(url, events, name));
+  try {
+    const { url, events, name } = req.body;
+    if (!url || !events) return res.status(400).json({ error: 'url and events required' });
+    // Validate URL format
+    try { new URL(url); } catch { return res.status(400).json({ error: 'Invalid URL format' }); }
+    const validEvents = Object.keys(webhooks.EVENT_TYPES);
+    const eventList = Array.isArray(events) ? events : [events];
+    const invalidEvents = eventList.filter(e => !validEvents.includes(e));
+    if (invalidEvents.length > 0) {
+      return res.status(400).json({ error: 'Invalid events: ' + invalidEvents.join(', ') });
+    }
+    res.json(webhooks.registerWebhook(url, eventList, name ? String(name).slice(0, 100) : undefined));
+  } catch (err) {
+    console.error('[Webhook Register Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 app.post('/api/webhooks/toggle', (req, res) => {
-  const { webhookId } = req.body;
-  const wh = webhooks.toggleWebhook(webhookId);
-  if (!wh) return res.status(404).json({ error: 'Webhook not found' });
-  res.json(wh);
+  try {
+    const { webhookId } = req.body;
+    if (!webhookId) return res.status(400).json({ error: 'webhookId required' });
+    const wh = webhooks.toggleWebhook(String(webhookId));
+    if (!wh) return res.status(404).json({ error: 'Webhook not found' });
+    res.json(wh);
+  } catch (err) {
+    console.error('[Webhook Toggle Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 // ========== Combined Analytics ==========
 
 app.get('/api/analytics', (req, res) => {
-  const crmData = crm.getAnalytics();
-  const orders = orderManager.getAllOrders();
-  const campaignData = broadcast.getCampaigns();
-  const sheetsData = sheetsSync.getStatus();
-  const inboxData = agentManager.getInboxStats();
-  const shippingData = shipping.getShippingStats();
-  const funnelData = leadFunnel.getFunnelMetrics();
-  const webhookData = webhooks.getWebhookStats();
+  try {
+    const crmData = crm.getAnalytics();
+    const orders = orderManager.getAllOrders();
+    const campaignData = broadcast.getCampaigns();
+    const sheetsData = sheetsSync.getStatus();
+    const inboxData = agentManager.getInboxStats();
+    const shippingData = shipping.getShippingStats();
+    const funnelData = leadFunnel.getFunnelMetrics();
+    const webhookData = webhooks.getWebhookStats();
 
-  res.json({
-    crm: crmData,
-    orders: { total: orders.length, recent: orders.slice(-10).reverse(), byStatus: countByStatus(orders) },
-    campaigns: { total: campaignData.length, recent: campaignData.slice(-5) },
-    sheets: sheetsData,
-    inbox: inboxData,
-    shipping: shippingData,
-    funnel: funnelData,
-    webhooks: webhookData
-  });
+    res.json({
+      crm: crmData,
+      orders: { total: orders.length, recent: orders.slice(-10).reverse(), byStatus: countByStatus(orders) },
+      campaigns: { total: campaignData.length, recent: campaignData.slice(-5) },
+      sheets: sheetsData,
+      inbox: inboxData,
+      shipping: shippingData,
+      funnel: funnelData,
+      webhooks: webhookData
+    });
+  } catch (err) {
+    console.error('[Analytics Error]', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
 function countByStatus(orders) {

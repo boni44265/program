@@ -167,7 +167,7 @@ function matchProductQuery(lower, tokens) {
   for (const model of allModels) {
     const parts = model.name.toLowerCase().split(/\s+/);
     const matchCount = parts.filter(p => tokens.some(t => t === p || similarity(t, p) > 0.8)).length;
-    if (matchCount >= 2) {
+    if (parts.length > 0 && matchCount >= Math.max(2, Math.ceil(parts.length / 2))) {
       return {
         type: 'product_info',
         response: `${model.emoji} *${model.name}*\n\n` +
