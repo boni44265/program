@@ -1,5 +1,4 @@
 // Evaara Order Manager (in-memory for demo; use DB in production)
-const { v4: uuidv4 } = require('uuid');
 const crypto = require('crypto');
 
 const orders = new Map();

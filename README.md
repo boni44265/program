@@ -1,6 +1,6 @@
 # Evaara Technology — WhatsApp Business Automation Demo
 
-A complete, production-ready WhatsApp Business API automation system for **Evaara Technology** — India's trusted premium Apple, Samsung & Pixel retailer with COD Open Box Delivery.
+A feature-rich WhatsApp Business API automation demo for **Evaara Technology** — India's trusted premium Apple, Samsung & Pixel retailer with COD Open Box Delivery.
 
 ![Node.js](https://img.shields.io/badge/Node.js-18+-green) ![Express](https://img.shields.io/badge/Express-4.x-lightgrey) ![WhatsApp API](https://img.shields.io/badge/WhatsApp-Business%20API-25D366)
 
@@ -40,6 +40,13 @@ npm start
 ```
 
 Open **http://localhost:3000** in your browser.
+
+For local development:
+
+```bash
+npm run dev
+npm test
+```
 
 ---
 
@@ -93,6 +100,8 @@ Open **http://localhost:3000** in your browser.
 | POST | `/api/webhooks/register` | Register external webhook |
 | GET | `/api/webhooks/stats` | Webhook event stats |
 | GET | `/api/analytics` | Combined dashboard analytics |
+| GET | `/api/health` | Runtime health, config checks, and module counts |
+| GET | `/api/meta` | App metadata and feature listing |
 | GET/POST | `/webhook` | WhatsApp Cloud API webhook |
 
 ---
@@ -113,6 +122,12 @@ Open **http://localhost:3000** in your browser.
 
 ---
 
+## Development Notes
+
+- `POST /webhook` now verifies Meta signatures against the raw request body when `APP_SECRET` is set.
+- `GET /api/health` exposes uptime, module counts, and whether webhook secrets are configured.
+- `npm test` runs a small API regression suite against the live Express server.
+
 ## Production Deployment
 
 1. **Apply for WhatsApp Business API** via Meta Business Suite
@@ -120,6 +135,7 @@ Open **http://localhost:3000** in your browser.
 3. **Set environment variables:**
    ```
    VERIFY_TOKEN=your-webhook-verify-token
+   APP_SECRET=your-meta-app-secret
    WHATSAPP_TOKEN=your-api-token
    PHONE_NUMBER_ID=your-phone-number-id
    ```

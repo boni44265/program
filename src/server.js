@@ -1,6 +1,8 @@
 // Evaara WhatsApp Demo — Express Server V3 Ultimate
+const crypto = require('crypto');
 const express = require('express');
 const path = require('path');
+const packageJson = require('../package.json');
 const chatbot = require('./chatbot');
 const orderManager = require('./orderManager');
 const crm = require('./crm');
@@ -10,6 +12,7 @@ const agentManager = require('./agentManager');
 const shipping = require('./shipping');
 const leadFunnel = require('./leadFunnel');
 const webhooks = require('./webhooks');
+const whatsappGraphApi = require('./whatsappGraphApi');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,6 +31,29 @@ const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60000; // 1 minute
 const RATE_LIMIT_MAX = 100; // max requests per window
 
+function sanitizeIdentifier(value, maxLength = 50) {
+  return String(value || '').slice(0, maxLength).replace(/[^a-zA-Z0-9_\-@.+]/g, '');
+}
+
+function sanitizeText(value, maxLength = 500) {
+  return String(value || '').trim().slice(0, maxLength);
+}
+
+function verifyMetaSignature(rawBody, appSecret, signatureHeader) {
+  if (!rawBody || !appSecret || !signatureHeader) {
+    return false;
+  }
+
+  const providedSignature = String(signatureHeader);
+  const expectedSignature = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
+
+  if (providedSignature.length !== expectedSignature.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(Buffer.from(providedSignature), Buffer.from(expectedSignature));
+}
+
 function rateLimit(req, res, next) {
   const key = req.ip;
   const now = Date.now();
@@ -43,9 +69,48 @@ function rateLimit(req, res, next) {
   next();
 }
 
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({
+  limit: '100kb',
+  verify: (req, res, buf, encoding) => {
+    req.rawBody = buf.length ? buf.toString(encoding || 'utf8') : '';
+  }
+}));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/api', rateLimit);
+
+// ========== Health & Metadata API ==========
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: packageJson.name,
+    version: packageJson.version,
+    environment: process.env.NODE_ENV || 'development',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    counts: {
+      sessions: chatbot.sessions.size,
+      orders: orderManager.getAllOrders().length,
+      shipments: shipping.getAllShipments().length,
+      campaigns: broadcast.getCampaigns().length,
+      webhooks: webhooks.getWebhooks().length
+    },
+    checks: {
+      verifyTokenConfigured: Boolean(process.env.VERIFY_TOKEN),
+      appSecretConfigured: Boolean(process.env.APP_SECRET)
+    }
+  });
+});
+
+app.get('/api/meta', (req, res) => {
+  res.json({
+    name: packageJson.name,
+    version: packageJson.version,
+    description: packageJson.description,
+    apiBase: '/api',
+    features: ['chatbot', 'orders', 'crm', 'shipping', 'agents', 'broadcast', 'lead-funnel', 'webhooks']
+  });
+});
 
 // ========== Chat API ==========
 
@@ -55,10 +120,13 @@ app.post('/api/chat', (req, res) => {
     if (!userId || !message) {
       return res.status(400).json({ error: 'userId and message are required' });
     }
-    const sanitizedUserId = String(userId).slice(0, 50).replace(/[^a-zA-Z0-9_\-@.+]/g, '');
-    const sanitizedMessage = String(message).slice(0, 500);
+    const sanitizedUserId = sanitizeIdentifier(userId);
+    const sanitizedMessage = sanitizeText(message);
     if (!sanitizedUserId) {
       return res.status(400).json({ error: 'Invalid userId' });
+    }
+    if (!sanitizedMessage) {
+      return res.status(400).json({ error: 'Invalid message' });
     }
     const result = chatbot.handleMessage(sanitizedUserId, sanitizedMessage);
     res.json({ reply: result.reply, quickReplies: result.quickReplies, replyType: result.replyType, timestamp: new Date() });
@@ -70,9 +138,9 @@ app.post('/api/chat', (req, res) => {
 
 app.post('/api/chat/reset', (req, res) => {
   try {
-    const { userId } = req.body;
-    if (!userId) return res.status(400).json({ error: 'userId is required' });
-    chatbot.resetSession(String(userId));
+    const sanitizedUserId = sanitizeIdentifier(req.body.userId);
+    if (!sanitizedUserId) return res.status(400).json({ error: 'userId is required' });
+    chatbot.resetSession(sanitizedUserId);
     res.json({ success: true });
   } catch (err) {
     console.error('[Reset Error]', err.message);
@@ -109,7 +177,7 @@ app.get('/api/chat/sessions', (req, res) => {
 
 app.get('/api/chat/history/:userId', (req, res) => {
   try {
-    const uid = String(req.params.userId).slice(0, 50).replace(/[^a-zA-Z0-9_\-@.+]/g, '');
+    const uid = sanitizeIdentifier(req.params.userId);
     const session = chatbot.sessions.get(uid);
     if (!session) return res.status(404).json({ error: 'Session not found' });
     res.json({
@@ -149,16 +217,10 @@ app.get('/webhook', (req, res) => {
 
 app.post('/webhook', (req, res) => {
   try {
-    // In production: verify X-Hub-Signature-256 header from Meta
     const appSecret = process.env.APP_SECRET;
     if (appSecret) {
-      const crypto = require('crypto');
       const signature = req.headers['x-hub-signature-256'];
-      if (!signature) {
-        return res.sendStatus(401);
-      }
-      const expectedSig = 'sha256=' + crypto.createHmac('sha256', appSecret).update(JSON.stringify(req.body)).digest('hex');
-      if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
+      if (!verifyMetaSignature(req.rawBody, appSecret, signature)) {
         return res.sendStatus(401);
       }
     }
@@ -169,11 +231,38 @@ app.post('/webhook', (req, res) => {
       for (const entry of entries) {
         for (const change of (entry.changes || [])) {
           for (const msg of (change.value?.messages || [])) {
-            if (msg.type === 'text' && msg.from && msg.text?.body) {
+            if (msg.from && (msg.type === 'text' || msg.type === 'interactive')) {
               const from = String(msg.from).slice(0, 20);
-              const text = String(msg.text.body).slice(0, 500);
-              const result = chatbot.handleMessage(from, text);
-              console.log(`[Webhook] ${from}: ${result.reply.substring(0, 80)}...`);
+              let text = '';
+              
+              if (msg.type === 'text') {
+                text = String(msg.text.body).slice(0, 500);
+              } else if (msg.type === 'interactive') {
+                if (msg.interactive.type === 'button_reply') {
+                  text = msg.interactive.button_reply.title;
+                } else if (msg.interactive.type === 'list_reply') {
+                  text = msg.interactive.list_reply.title;
+                }
+              }
+
+              if (text) {
+                const result = chatbot.handleMessage(from, text);
+                
+                // Format the outgoing payload
+                let payload;
+                if (result.quickReplies && result.quickReplies.length > 0) {
+                  payload = whatsappGraphApi.buildQuickReplyPayload(result.reply, result.quickReplies);
+                } else {
+                  payload = { text: { body: result.reply } };
+                }
+
+                // Send response via Official WhatsApp API asynchronously
+                whatsappGraphApi.sendWhatsAppMessage(from, payload).catch(err => {
+                  console.error('[WhatsApp API Delivery Failed]', err.message);
+                });
+
+                console.log(`[Webhook] Reply sent to ${from}`);
+              }
             }
           }
         }
@@ -282,9 +371,9 @@ app.get('/api/shipping/:id', (req, res) => {
 });
 
 app.post('/api/shipping/serviceability', (req, res) => {
-  const { pincode } = req.body;
-  if (!pincode) return res.status(400).json({ error: 'pincode required' });
-  res.json(shipping.checkServiceability(pincode));
+  const sanitizedPincode = sanitizeText(req.body.pincode, 10).replace(/\D/g, '');
+  if (!sanitizedPincode) return res.status(400).json({ error: 'pincode required' });
+  res.json(shipping.checkServiceability(sanitizedPincode));
 });
 
 // ========== Lead Funnel API ==========
@@ -369,6 +458,15 @@ function countByStatus(orders) {
   }
   return counts;
 }
+
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ error: 'Invalid JSON payload' });
+  }
+
+  console.error('[Server Error]', err.message);
+  res.status(500).json({ error: 'Internal server error' });
+});
 
 // ========== Start ==========
 
