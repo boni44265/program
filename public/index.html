@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evaara Technology — WhatsApp Business Automation Demo V3</title>
+<title>Evaara Technology — WhatsApp Business Automation Demo</title>
 <style>
 :root {
   --wa-dark: #111b21;
@@ -20,186 +20,220 @@
   --wa-text2: #8696a0;
   --wa-border: #2a3942;
   --accent: #00a884;
-  --accent2: #667781;
   --danger: #ea4335;
   --warning: #fbbc04;
   --success: #25d366;
   --purple: #a78bfa;
   --blue: #60a5fa;
   --orange: #f97316;
+  --gold: #fbbf24;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--wa-darker); color: var(--wa-text); display: flex; height: 100vh; overflow: hidden; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--wa-darker); color:var(--wa-text); display:flex; height:100vh; overflow:hidden; }
 
 /* ========== Chat Panel ========== */
-.chat-panel { width: 420px; min-width: 420px; display: flex; flex-direction: column; border-right: 1px solid var(--wa-border); background: var(--wa-dark); }
-.chat-header { padding: 10px 16px; background: var(--wa-panel); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--wa-border); }
-.chat-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--wa-green); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-.chat-header-info h3 { font-size: 15px; font-weight: 500; }
-.chat-header-info p { font-size: 12px; color: var(--wa-text2); }
-.verified { color: var(--wa-green); font-size: 12px; }
-.chat-header-actions { margin-left: auto; display: flex; gap: 12px; }
-.chat-header-actions button { background: none; border: none; color: var(--wa-text2); font-size: 18px; cursor: pointer; padding: 4px; }
-.chat-header-actions button:hover { color: var(--wa-text); }
-.lang-badge { font-size: 10px; background: var(--wa-green); color: #fff; padding: 2px 6px; border-radius: 8px; cursor: pointer; }
+.chat-panel { width:440px; min-width:440px; display:flex; flex-direction:column; border-right:1px solid var(--wa-border); background:var(--wa-dark); }
+.chat-header { padding:10px 16px; background:linear-gradient(135deg,#075e54 0%,#128C7E 100%); display:flex; align-items:center; gap:12px; }
+.chat-avatar { width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:#fff; border:2px solid rgba(255,255,255,0.3); }
+.chat-header-info h3 { font-size:15px; font-weight:600; color:#fff; display:flex; align-items:center; gap:6px; }
+.chat-header-info p { font-size:12px; color:rgba(255,255,255,0.7); }
+.verified { background:#25d366; color:#fff; font-size:9px; width:16px; height:16px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
+.chat-header-actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.chat-header-actions button { background:rgba(255,255,255,0.1); border:none; color:rgba(255,255,255,0.85); font-size:16px; cursor:pointer; padding:6px 8px; border-radius:6px; transition:all 0.2s; }
+.chat-header-actions button:hover { background:rgba(255,255,255,0.2); color:#fff; }
+.lang-badge { font-size:10px; background:rgba(255,255,255,0.2); color:#fff; padding:3px 8px; border-radius:10px; cursor:pointer; font-weight:600; }
+.demo-badge { font-size:9px; background:var(--gold); color:#000; padding:2px 8px; border-radius:10px; font-weight:700; letter-spacing:0.5px; animation:glow 2s infinite; }
+@keyframes glow { 0%,100%{box-shadow:0 0 4px rgba(251,191,36,0.4)} 50%{box-shadow:0 0 12px rgba(251,191,36,0.8)} }
 
-.chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 4px; background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 15 L30 10 L25 15 Z' fill='%23ffffff05'/%3E%3C/svg%3E"); }
-.msg { max-width: 85%; padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; word-wrap: break-word; animation: msgIn 0.2s ease-out; position: relative; }
-@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.msg.bot { background: var(--wa-bubble-in); align-self: flex-start; border-top-left-radius: 0; }
-.msg.user { background: var(--wa-bubble-out); align-self: flex-end; border-top-right-radius: 0; }
-.msg-time { font-size: 11px; color: var(--wa-text2); text-align: right; margin-top: 2px; }
-.date-sep { text-align: center; margin: 12px 0; }
-.date-sep span { background: var(--wa-panel); color: var(--wa-text2); font-size: 12px; padding: 4px 12px; border-radius: 6px; }
+.chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:4px; background-color:#0b141a; background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 10Q25 5 30 10Q25 15 20 10' fill='%23ffffff03'/%3E%3Cpath d='M50 40Q55 35 60 40Q55 45 50 40' fill='%23ffffff03'/%3E%3C/svg%3E"); }
+.msg { max-width:85%; padding:8px 12px; border-radius:8px; font-size:14px; line-height:1.55; word-wrap:break-word; animation:msgIn 0.25s ease-out; position:relative; }
+@keyframes msgIn { from{opacity:0;transform:translateY(8px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+.msg.bot { background:var(--wa-bubble-in); align-self:flex-start; border-top-left-radius:0; border-left:3px solid var(--wa-green); }
+.msg.user { background:var(--wa-bubble-out); align-self:flex-end; border-top-right-radius:0; }
+.msg-time { font-size:11px; color:var(--wa-text2); text-align:right; margin-top:3px; display:flex; align-items:center; justify-content:flex-end; gap:4px; }
+.msg-time .read-tick { color:#53bdeb; font-size:13px; }
+.date-sep { text-align:center; margin:12px 0; }
+.date-sep span { background:rgba(32,44,51,0.9); color:var(--wa-text2); font-size:12px; padding:5px 14px; border-radius:8px; }
 
-.typing-indicator { padding: 8px 12px; background: var(--wa-bubble-in); border-radius: 8px; align-self: flex-start; display: none; }
-.typing-indicator.show { display: flex; gap: 4px; align-items: center; }
-.typing-dot { width: 7px; height: 7px; background: var(--wa-text2); border-radius: 50%; animation: typingBounce 1.4s infinite; }
-.typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.typing-dot:nth-child(3) { animation-delay: 0.4s; }
-@keyframes typingBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+.typing-indicator { padding:8px 12px; background:var(--wa-bubble-in); border-radius:8px; align-self:flex-start; display:none; border-left:3px solid var(--wa-green); }
+.typing-indicator.show { display:flex; gap:4px; align-items:center; }
+.typing-dot { width:7px; height:7px; background:var(--wa-text2); border-radius:50%; animation:typingBounce 1.4s infinite; }
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
 
-.quick-replies { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; background: var(--wa-dark); border-top: 1px solid var(--wa-border); }
-.qr-btn { background: transparent; border: 1px solid var(--wa-green); color: var(--wa-green); padding: 6px 14px; border-radius: 16px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-.qr-btn:hover { background: var(--wa-green); color: #fff; }
+.quick-replies { display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px; background:var(--wa-dark); border-top:1px solid var(--wa-border); min-height:20px; }
+.qr-btn { background:transparent; border:1px solid var(--wa-green); color:var(--wa-green); padding:6px 14px; border-radius:18px; font-size:13px; cursor:pointer; transition:all 0.2s; font-weight:500; }
+.qr-btn:hover { background:var(--wa-green); color:#fff; transform:translateY(-1px); box-shadow:0 2px 8px rgba(0,168,132,0.3); }
 
-.chat-input-area { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--wa-panel); }
-.chat-input-area input { flex: 1; background: var(--wa-input); border: none; color: var(--wa-text); padding: 10px 14px; border-radius: 8px; font-size: 14px; outline: none; }
-.chat-input-area input::placeholder { color: var(--wa-text2); }
-.send-btn { background: var(--wa-green); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-.send-btn:hover { background: var(--wa-green2); }
+.chat-input-area { display:flex; align-items:center; gap:8px; padding:10px 16px; background:var(--wa-panel); border-top:1px solid var(--wa-border); }
+.chat-input-area input { flex:1; background:var(--wa-input); border:none; color:var(--wa-text); padding:10px 16px; border-radius:22px; font-size:14px; outline:none; }
+.chat-input-area input::placeholder { color:var(--wa-text2); }
+.chat-input-area input:focus { box-shadow:0 0 0 1px var(--wa-green) inset; }
+.send-btn { background:var(--wa-green); border:none; color:#fff; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+.send-btn:hover { background:var(--wa-green2); transform:scale(1.05); }
 
-/* ========== Dashboard Panel ========== */
-.dashboard { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--wa-darker); }
-.dash-header { padding: 12px 20px; background: var(--wa-panel); border-bottom: 1px solid var(--wa-border); display: flex; align-items: center; justify-content: space-between; }
-.dash-header h2 { font-size: 16px; font-weight: 500; }
-.dash-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--wa-green); }
-.dash-status::before { content: ''; width: 8px; height: 8px; background: var(--wa-green); border-radius: 50%; animation: pulse 2s infinite; }
-@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.demo-banner { background:linear-gradient(135deg,#005c4b 0%,#008069 100%); padding:10px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.demo-banner p { font-size:12px; color:rgba(255,255,255,0.85); }
+.demo-banner button { background:var(--gold); border:none; color:#000; padding:5px 14px; border-radius:14px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.demo-banner button:hover { background:#fcd34d; }
+.demo-banner .close-banner { background:none; color:rgba(255,255,255,0.6); font-size:16px; padding:0 4px; cursor:pointer; border:none; }
 
-.tab-bar { display: flex; background: var(--wa-panel); border-bottom: 1px solid var(--wa-border); overflow-x: auto; }
-.tab-bar button { background: none; border: none; color: var(--wa-text2); padding: 10px 16px; font-size: 12px; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; }
-.tab-bar button:hover { color: var(--wa-text); background: rgba(255,255,255,0.05); }
-.tab-bar button.active { color: var(--wa-green); border-bottom-color: var(--wa-green); }
+.session-bar { display:flex; align-items:center; gap:8px; padding:6px 16px; background:rgba(0,168,132,0.08); border-bottom:1px solid var(--wa-border); font-size:11px; color:var(--wa-text2); }
+.session-bar .dot { width:6px; height:6px; border-radius:50%; background:var(--wa-green); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
-.dash-content { flex: 1; overflow-y: auto; padding: 16px 20px; }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
+/* ========== Dashboard ========== */
+.dashboard { flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--wa-darker); }
+.dash-header { padding:12px 20px; background:linear-gradient(135deg,#075e54 0%,#128C7E 100%); display:flex; align-items:center; justify-content:space-between; }
+.dash-header h2 { font-size:16px; font-weight:600; color:#fff; }
+.dash-status { display:flex; align-items:center; gap:6px; font-size:12px; color:rgba(255,255,255,0.85); }
+.dash-status::before { content:''; width:8px; height:8px; background:var(--success); border-radius:50%; animation:pulse 2s infinite; }
 
-/* Stats Grid */
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.stat-card { background: var(--wa-panel); border-radius: 10px; padding: 16px; border-left: 3px solid var(--wa-green); }
-.stat-card .label { font-size: 11px; color: var(--wa-text2); text-transform: uppercase; letter-spacing: 0.5px; }
-.stat-card .value { font-size: 24px; font-weight: 600; margin-top: 4px; }
-.stat-card.green { border-left-color: var(--success); }
-.stat-card.blue { border-left-color: var(--blue); }
-.stat-card.purple { border-left-color: var(--purple); }
-.stat-card.orange { border-left-color: var(--orange); }
-.stat-card.red { border-left-color: var(--danger); }
+.tab-bar { display:flex; background:var(--wa-panel); border-bottom:1px solid var(--wa-border); overflow-x:auto; }
+.tab-bar::-webkit-scrollbar { height:0; }
+.tab-bar button { background:none; border:none; color:var(--wa-text2); padding:10px 14px; font-size:12px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:all 0.2s; }
+.tab-bar button:hover { color:var(--wa-text); background:rgba(255,255,255,0.05); }
+.tab-bar button.active { color:var(--wa-green); border-bottom-color:var(--wa-green); }
 
-/* Section styling */
-.section { background: var(--wa-panel); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-.section h3 { font-size: 14px; margin-bottom: 12px; color: var(--wa-text); display: flex; align-items: center; gap: 8px; }
-.section h3 .badge { font-size: 10px; background: var(--wa-green); color: #fff; padding: 2px 8px; border-radius: 8px; font-weight: normal; }
+.dash-content { flex:1; overflow-y:auto; padding:16px 20px; }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
 
-/* Table */
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { background: var(--wa-dark); padding: 8px; text-align: left; color: var(--wa-text2); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--wa-border); }
-td { padding: 8px; border-bottom: 1px solid var(--wa-border); }
-tr:hover td { background: rgba(255,255,255,0.03); }
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; margin-bottom:20px; }
+.stat-card { background:var(--wa-panel); border-radius:12px; padding:16px; border-left:3px solid var(--wa-green); transition:transform 0.2s,box-shadow 0.2s; }
+.stat-card:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+.stat-card .label { font-size:11px; color:var(--wa-text2); text-transform:uppercase; letter-spacing:0.5px; }
+.stat-card .value { font-size:24px; font-weight:700; margin-top:4px; }
+.stat-card .trend { font-size:11px; margin-top:4px; }
+.stat-card .trend.up { color:var(--success); }
+.stat-card.green { border-left-color:var(--success); }
+.stat-card.blue { border-left-color:var(--blue); }
+.stat-card.purple { border-left-color:var(--purple); }
+.stat-card.orange { border-left-color:var(--orange); }
+.stat-card.red { border-left-color:var(--danger); }
+.stat-card.gold { border-left-color:var(--gold); }
 
-/* Tags */
-.tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; margin: 1px; background: var(--wa-input); color: var(--wa-text2); }
-.tag.green { background: rgba(37,211,102,0.2); color: var(--success); }
-.tag.blue { background: rgba(96,165,250,0.2); color: var(--blue); }
-.tag.purple { background: rgba(167,139,250,0.2); color: var(--purple); }
-.tag.orange { background: rgba(249,115,22,0.2); color: var(--orange); }
-.tag.red { background: rgba(234,67,53,0.2); color: var(--danger); }
+.section { background:var(--wa-panel); border-radius:12px; padding:16px; margin-bottom:16px; }
+.section h3 { font-size:14px; margin-bottom:12px; color:var(--wa-text); display:flex; align-items:center; gap:8px; }
+.section h3 .badge { font-size:10px; background:var(--wa-green); color:#fff; padding:2px 8px; border-radius:8px; font-weight:600; }
+.section h3 .badge.gold { background:var(--gold); color:#000; }
 
-/* Funnel */
-.funnel { display: flex; flex-direction: column; gap: 6px; }
-.funnel-step { display: flex; align-items: center; gap: 12px; }
-.funnel-bar { height: 28px; background: linear-gradient(90deg, var(--wa-green), var(--wa-teal)); border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-weight: 500; min-width: 40px; transition: width 0.5s; }
-.funnel-label { font-size: 12px; color: var(--wa-text2); min-width: 120px; }
-.funnel-pct { font-size: 12px; color: var(--wa-text2); min-width: 50px; }
+.mini-chart { display:flex; align-items:flex-end; gap:4px; height:60px; padding:4px 0; }
+.mini-bar { flex:1; background:linear-gradient(to top,var(--wa-green),var(--wa-green2)); border-radius:3px 3px 0 0; min-width:8px; transition:height 0.5s ease; }
+.mini-bar-label { font-size:9px; color:var(--wa-text2); text-align:center; margin-top:3px; }
 
-/* Agent card */
-.agent-card { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; background: var(--wa-dark); margin-bottom: 8px; }
-.agent-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--wa-green); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; }
-.agent-info { flex: 1; }
-.agent-info .name { font-size: 13px; font-weight: 500; }
-.agent-info .dept { font-size: 11px; color: var(--wa-text2); }
-.agent-status { font-size: 11px; padding: 3px 10px; border-radius: 10px; }
-.agent-status.online { background: rgba(37,211,102,0.2); color: var(--success); }
-.agent-status.busy { background: rgba(251,188,4,0.2); color: var(--warning); }
-.agent-status.offline { background: rgba(134,150,160,0.2); color: var(--wa-text2); }
+.revenue-big { font-size:32px; font-weight:800; background:linear-gradient(135deg,var(--wa-green),var(--wa-green2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
 
-/* Webhook event */
-.event-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px; background: var(--wa-dark); margin-bottom: 6px; font-size: 12px; }
-.event-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.event-dot.green { background: var(--success); }
-.event-dot.blue { background: var(--blue); }
-.event-dot.orange { background: var(--orange); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { background:var(--wa-dark); padding:10px 8px; text-align:left; color:var(--wa-text2); font-size:11px; text-transform:uppercase; border-bottom:1px solid var(--wa-border); font-weight:600; letter-spacing:0.3px; }
+td { padding:10px 8px; border-bottom:1px solid var(--wa-border); }
+tr:hover td { background:rgba(255,255,255,0.03); }
 
-/* Shipment timeline */
-.timeline { position: relative; padding-left: 24px; }
-.timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--wa-border); }
-.timeline-item { position: relative; margin-bottom: 12px; }
-.timeline-item::before { content: ''; position: absolute; left: -20px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--wa-green); border: 2px solid var(--wa-panel); }
-.timeline-item .time { font-size: 11px; color: var(--wa-text2); }
-.timeline-item .desc { font-size: 13px; }
+.tag { display:inline-block; font-size:10px; padding:2px 8px; border-radius:10px; margin:1px; background:var(--wa-input); color:var(--wa-text2); font-weight:500; }
+.tag.green { background:rgba(37,211,102,0.15); color:var(--success); }
+.tag.blue { background:rgba(96,165,250,0.15); color:var(--blue); }
+.tag.purple { background:rgba(167,139,250,0.15); color:var(--purple); }
+.tag.orange { background:rgba(249,115,22,0.15); color:var(--orange); }
+.tag.red { background:rgba(234,67,53,0.15); color:var(--danger); }
+.tag.gold { background:rgba(251,191,36,0.15); color:var(--gold); }
 
-/* Form elements */
-.form-group { margin-bottom: 12px; }
-.form-group label { font-size: 12px; color: var(--wa-text2); display: block; margin-bottom: 4px; }
-.form-group input, .form-group select, .form-group textarea {
-  width: 100%; padding: 8px 12px; background: var(--wa-input); border: 1px solid var(--wa-border);
-  color: var(--wa-text); border-radius: 6px; font-size: 13px; outline: none;
-}
-.form-group textarea { resize: vertical; min-height: 60px; }
-.btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
-.btn-primary { background: var(--wa-green); color: #fff; }
-.btn-primary:hover { background: var(--wa-green2); }
-.btn-sm { padding: 4px 10px; font-size: 11px; }
-.btn-danger { background: var(--danger); color: #fff; }
-.btn-outline { background: transparent; border: 1px solid var(--wa-green); color: var(--wa-green); }
+.funnel { display:flex; flex-direction:column; gap:6px; }
+.funnel-step { display:flex; align-items:center; gap:12px; }
+.funnel-bar { height:30px; background:linear-gradient(90deg,var(--wa-green),var(--wa-teal)); border-radius:6px; display:flex; align-items:center; padding:0 10px; font-size:12px; font-weight:600; min-width:40px; transition:width 0.5s; }
+.funnel-label { font-size:12px; color:var(--wa-text2); min-width:120px; }
+.funnel-pct { font-size:12px; color:var(--wa-text2); min-width:50px; font-weight:600; }
 
-/* Toast */
-.toast-container { position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
-.toast { padding: 10px 16px; border-radius: 8px; color: #fff; font-size: 13px; animation: toastIn 0.3s ease-out; }
-@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
-.toast.success { background: var(--success); }
-.toast.error { background: var(--danger); }
-.toast.info { background: var(--blue); }
+.agent-card { display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:var(--wa-dark); margin-bottom:8px; transition:all 0.2s; }
+.agent-card:hover { background:rgba(255,255,255,0.05); }
+.agent-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--wa-green),var(--wa-teal)); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; }
+.agent-info { flex:1; }
+.agent-info .name { font-size:13px; font-weight:600; }
+.agent-info .dept { font-size:11px; color:var(--wa-text2); }
+.agent-status { font-size:11px; padding:4px 12px; border-radius:12px; font-weight:600; }
+.agent-status.online { background:rgba(37,211,102,0.15); color:var(--success); }
+.agent-status.busy { background:rgba(251,188,4,0.15); color:var(--warning); }
+.agent-status.offline { background:rgba(134,150,160,0.15); color:var(--wa-text2); }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--wa-border); border-radius: 3px; }
+.event-item { display:flex; align-items:center; gap:10px; padding:10px; border-radius:8px; background:var(--wa-dark); margin-bottom:6px; font-size:12px; transition:all 0.2s; }
+.event-item:hover { background:rgba(255,255,255,0.04); }
+.event-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.event-dot.green { background:var(--success); }
+.event-dot.blue { background:var(--blue); }
+.event-dot.orange { background:var(--orange); }
 
-/* Responsive */
-@media (max-width: 900px) {
-  body { flex-direction: column; }
-  .chat-panel { width: 100%; min-width: auto; max-height: 50vh; border-right: none; border-bottom: 1px solid var(--wa-border); }
-  .dashboard { max-height: 50vh; }
+.form-group { margin-bottom:12px; }
+.form-group label { font-size:12px; color:var(--wa-text2); display:block; margin-bottom:4px; font-weight:500; }
+.form-group input,.form-group select,.form-group textarea { width:100%; padding:9px 12px; background:var(--wa-input); border:1px solid var(--wa-border); color:var(--wa-text); border-radius:8px; font-size:13px; outline:none; transition:border-color 0.2s; }
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:var(--wa-green); }
+.form-group textarea { resize:vertical; min-height:60px; }
+.btn { padding:8px 18px; border:none; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s; }
+.btn-primary { background:var(--wa-green); color:#fff; }
+.btn-primary:hover { background:var(--wa-green2); transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,168,132,0.3); }
+.btn-gold { background:var(--gold); color:#000; font-weight:700; }
+.btn-gold:hover { background:#fcd34d; }
+
+.toast-container { position:fixed; top:16px; right:16px; z-index:1000; display:flex; flex-direction:column; gap:8px; }
+.toast { padding:12px 18px; border-radius:10px; color:#fff; font-size:13px; animation:toastIn 0.3s ease-out; box-shadow:0 4px 14px rgba(0,0,0,0.3); font-weight:500; display:flex; align-items:center; gap:8px; }
+@keyframes toastIn { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+.toast.success { background:var(--success); }
+.toast.error { background:var(--danger); }
+.toast.info { background:var(--blue); }
+
+.walkthrough-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:999; display:none; align-items:center; justify-content:center; }
+.walkthrough-overlay.show { display:flex; }
+.walkthrough-card { background:var(--wa-panel); border-radius:16px; padding:32px; max-width:520px; width:90%; text-align:center; animation:scaleIn 0.3s ease; border:1px solid var(--wa-border); }
+@keyframes scaleIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+.walkthrough-card h2 { margin-bottom:8px; font-size:20px; }
+.walkthrough-card p { color:var(--wa-text2); font-size:14px; margin-bottom:20px; line-height:1.6; }
+.walkthrough-steps { text-align:left; margin:20px 0; }
+.walkthrough-steps .step { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.walkthrough-steps .step-num { width:28px; height:28px; border-radius:50%; background:var(--wa-green); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+.walkthrough-steps .step-text { font-size:13px; line-height:1.5; }
+.walkthrough-steps .step-text b { color:var(--wa-green); }
+.walkthrough-btns { display:flex; gap:10px; justify-content:center; margin-top:24px; }
+
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--wa-border); border-radius:3px; }
+
+@media (max-width:900px) {
+  body { flex-direction:column; }
+  .chat-panel { width:100%; min-width:auto; max-height:50vh; border-right:none; border-bottom:1px solid var(--wa-border); }
+  .dashboard { max-height:50vh; }
 }
 </style>
 </head>
 <body>
 
-<!-- ========== Chat Panel ========== -->
+<!-- Chat Panel -->
 <div class="chat-panel">
   <div class="chat-header">
     <div class="chat-avatar">E</div>
     <div class="chat-header-info">
-      <h3>Evaara Technology <span class="verified">✓</span></h3>
-      <p>Online — WhatsApp Business</p>
+      <h3>Evaara Technology <span class="verified">&#10003;</span></h3>
+      <p>Online — WhatsApp Business API</p>
     </div>
     <div class="chat-header-actions">
+      <span class="demo-badge">LIVE DEMO</span>
       <span class="lang-badge" onclick="toggleLanguage()" id="langBadge">EN</span>
-      <button onclick="resetChat()" title="New Chat">🔄</button>
-      <button onclick="toggleSound()" title="Sound" id="soundBtn">🔔</button>
+      <button onclick="resetChat()" title="New Chat">&#x1f504;</button>
+      <button onclick="toggleSound()" title="Sound" id="soundBtn">&#x1f514;</button>
+      <button onclick="showWalkthrough()" title="Demo Guide">&#x2753;</button>
     </div>
+  </div>
+
+  <div class="demo-banner" id="demoBanner">
+    <p>&#x1f3af; <b>Interactive Demo</b> — Try Browse, Offers, EMI, Exchange, or Agent</p>
+    <button onclick="runAutoDemo()">&#x25b6; Auto Demo</button>
+    <span class="close-banner" onclick="document.getElementById('demoBanner').style.display='none'">&#x2715;</span>
+  </div>
+
+  <div class="session-bar">
+    <span class="dot"></span>
+    <span>Session: <b id="sessionId"></b></span>
+    <span style="margin-left:auto">Messages: <b id="msgCount">0</b></span>
   </div>
 
   <div class="chat-messages" id="chatMessages">
@@ -216,126 +250,161 @@ tr:hover td { background: rgba(255,255,255,0.03); }
 
   <div class="chat-input-area">
     <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off">
-    <button class="send-btn" onclick="sendMessage()">➤</button>
+    <button class="send-btn" onclick="sendMessage()">&#x27A4;</button>
   </div>
 </div>
 
-<!-- ========== Dashboard ========== -->
+<!-- Dashboard -->
 <div class="dashboard">
   <div class="dash-header">
-    <h2>📊 Evaara Admin Dashboard</h2>
-    <div class="dash-status">Live</div>
+    <h2>&#x1f4ca; Evaara Admin Dashboard</h2>
+    <div class="dash-status">System Live</div>
   </div>
 
   <div class="tab-bar" id="tabBar">
-    <button class="active" data-tab="overview">📊 Overview</button>
-    <button data-tab="orders">🛒 Orders</button>
-    <button data-tab="customers">👥 CRM</button>
-    <button data-tab="agents">👨‍💼 Team Inbox</button>
-    <button data-tab="shipping">🚚 Shipping</button>
-    <button data-tab="funnel">📈 Funnel</button>
-    <button data-tab="broadcast">📢 Broadcast</button>
-    <button data-tab="webhooks">🔗 Webhooks</button>
-    <button data-tab="integrations">⚙️ Integrations</button>
+    <button class="active" data-tab="overview">&#x1f4ca; Overview</button>
+    <button data-tab="orders">&#x1f6d2; Orders</button>
+    <button data-tab="customers">&#x1f465; CRM</button>
+    <button data-tab="agents">&#x1f468;&#x200d;&#x1f4bc; Team</button>
+    <button data-tab="shipping">&#x1f69a; Shipping</button>
+    <button data-tab="funnel">&#x1f4c8; Funnel</button>
+    <button data-tab="broadcast">&#x1f4e2; Broadcast</button>
+    <button data-tab="webhooks">&#x1f517; Webhooks</button>
+    <button data-tab="integrations">&#x2699;&#xfe0f; Integrations</button>
   </div>
 
   <div class="dash-content">
     <!-- OVERVIEW -->
     <div class="tab-panel active" id="tab-overview">
       <div class="stats-grid" id="statsGrid"></div>
-      <div class="section" id="segmentSection"><h3>Customer Segments</h3><div id="segmentBars"></div></div>
-      <div class="section"><h3>Lead Funnel <span class="badge">LIVE</span></h3><div class="funnel" id="funnelMini"></div></div>
-      <div class="section"><h3>Recent Activity</h3><div id="recentActivity"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="section"><h3>&#x1f4b0; Revenue <span class="badge gold">LIVE</span></h3><div id="revenueDisplay"></div></div>
+        <div class="section"><h3>&#x1f4c8; Activity Graph</h3><div class="mini-chart" id="activityChart"></div><div style="display:flex;gap:4px;margin-top:2px" id="activityLabels"></div></div>
+      </div>
+      <div class="section"><h3>&#x1f465; Customer Segments</h3><div id="segmentBars"></div></div>
+      <div class="section"><h3>&#x1f3af; Lead Funnel <span class="badge">LIVE</span></h3><div class="funnel" id="funnelMini"></div></div>
+      <div class="section"><h3>&#x1f525; Recent Activity</h3><div id="recentActivity"></div></div>
     </div>
 
     <!-- ORDERS -->
     <div class="tab-panel" id="tab-orders">
       <div class="stats-grid" id="orderStats"></div>
-      <div class="section"><h3>All Orders</h3><table><thead><tr><th>Order ID</th><th>Product</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+      <div class="section"><h3>&#x1f4cb; All Orders</h3><table><thead><tr><th>Order ID</th><th>Product</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
     </div>
 
     <!-- CRM -->
     <div class="tab-panel" id="tab-customers">
       <div class="stats-grid" id="crmStats"></div>
-      <div class="section"><h3>Customer Database</h3><table><thead><tr><th>Phone</th><th>Name</th><th>Segment</th><th>Lead Score</th><th>Orders</th><th>Spent</th><th>Tags</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+      <div class="section"><h3>&#x1f4c7; Customer Database</h3><table><thead><tr><th>Phone</th><th>Name</th><th>Segment</th><th>Lead Score</th><th>Orders</th><th>Spent</th><th>Tags</th></tr></thead><tbody id="customersTable"></tbody></table></div>
     </div>
 
     <!-- TEAM INBOX -->
     <div class="tab-panel" id="tab-agents">
       <div class="stats-grid" id="agentStats"></div>
-      <div class="section"><h3>Team Members</h3><div id="agentsList"></div></div>
-      <div class="section"><h3>Active Conversations</h3><div id="agentConversations"></div></div>
-      <div class="section"><h3>Queue</h3><div id="agentQueue"></div></div>
+      <div class="section"><h3>&#x1f468;&#x200d;&#x1f4bb; Team Members</h3><div id="agentsList"></div></div>
+      <div class="section"><h3>&#x1f4ac; Active Conversations</h3><div id="agentConversations"></div></div>
+      <div class="section"><h3>&#x23f3; Queue</h3><div id="agentQueue"></div></div>
     </div>
 
     <!-- SHIPPING -->
     <div class="tab-panel" id="tab-shipping">
       <div class="stats-grid" id="shippingStats"></div>
       <div class="section">
-        <h3>Pincode Serviceability Check</h3>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input type="text" id="pincodeInput" placeholder="Enter 6-digit pincode" maxlength="6" style="padding:8px 12px;background:var(--wa-input);border:1px solid var(--wa-border);color:var(--wa-text);border-radius:6px;font-size:13px;width:200px;">
+        <h3>&#x1f4cd; Pincode Serviceability</h3>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input type="text" id="pincodeInput" placeholder="Enter 6-digit pincode" maxlength="6" style="padding:9px 12px;background:var(--wa-input);border:1px solid var(--wa-border);color:var(--wa-text);border-radius:8px;font-size:13px;width:200px;">
           <button class="btn btn-primary" onclick="checkPincode()">Check</button>
         </div>
         <div id="pincodeResult"></div>
       </div>
-      <div class="section"><h3>All Shipments</h3><table><thead><tr><th>Shipment</th><th>Order</th><th>AWB</th><th>Courier</th><th>Status</th><th>Est. Delivery</th></tr></thead><tbody id="shipmentsTable"></tbody></table></div>
+      <div class="section"><h3>&#x1f4e6; Shipments</h3><table><thead><tr><th>Shipment</th><th>Order</th><th>AWB</th><th>Courier</th><th>Status</th><th>Est. Delivery</th></tr></thead><tbody id="shipmentsTable"></tbody></table></div>
     </div>
 
-    <!-- LEAD FUNNEL -->
+    <!-- FUNNEL -->
     <div class="tab-panel" id="tab-funnel">
       <div class="stats-grid" id="funnelStats"></div>
-      <div class="section"><h3>Conversion Funnel <span class="badge">LIVE</span></h3><div class="funnel" id="funnelFull"></div></div>
-      <div class="section"><h3>Follow-up Triggers</h3><div id="funnelTriggers"></div></div>
+      <div class="section"><h3>&#x1f3af; Conversion Funnel <span class="badge">LIVE</span></h3><div class="funnel" id="funnelFull"></div></div>
+      <div class="section"><h3>&#x1f514; Follow-up Triggers</h3><div id="funnelTriggers"></div></div>
     </div>
 
     <!-- BROADCAST -->
     <div class="tab-panel" id="tab-broadcast">
       <div class="section">
-        <h3>Send Campaign</h3>
+        <h3>&#x1f4e2; Send Campaign</h3>
         <div class="form-group"><label>Campaign Name</label><input type="text" id="campName" placeholder="e.g., Diwali Special"></div>
         <div class="form-group"><label>Template</label><select id="campTemplate" onchange="loadTemplate()"><option value="">Custom Message</option></select></div>
         <div class="form-group"><label>Target Segment</label><select id="campSegment"><option value="">All Customers</option><option value="new_lead">New Leads</option><option value="interested">Interested</option><option value="engaged">Engaged</option><option value="customer">Customers</option><option value="repeat_customer">Repeat Customers</option><option value="vip">VIP</option></select></div>
         <div class="form-group"><label>Message</label><textarea id="campMessage" placeholder="Type campaign message..."></textarea></div>
-        <button class="btn btn-primary" onclick="sendCampaign()">📢 Send Campaign</button>
+        <button class="btn btn-primary" onclick="sendCampaign()">&#x1f4e2; Send Campaign</button>
       </div>
-      <div class="section"><h3>Campaign History</h3><table><thead><tr><th>ID</th><th>Name</th><th>Recipients</th><th>Delivered</th><th>Read %</th><th>Reply %</th><th>Status</th></tr></thead><tbody id="campaignTable"></tbody></table></div>
+      <div class="section"><h3>&#x1f4ca; Campaign History</h3><table><thead><tr><th>ID</th><th>Name</th><th>Recipients</th><th>Delivered</th><th>Read %</th><th>Reply %</th><th>Status</th></tr></thead><tbody id="campaignTable"></tbody></table></div>
     </div>
 
     <!-- WEBHOOKS -->
     <div class="tab-panel" id="tab-webhooks">
       <div class="stats-grid" id="webhookStats"></div>
       <div class="section">
-        <h3>Register Webhook</h3>
+        <h3>&#x1f517; Register Webhook</h3>
         <div class="form-group"><label>Name</label><input type="text" id="whName" placeholder="My Zapier Hook"></div>
         <div class="form-group"><label>URL</label><input type="text" id="whUrl" placeholder="https://hooks.zapier.com/..."></div>
         <div class="form-group"><label>Events</label><select id="whEvents" multiple style="min-height:100px;"></select></div>
-        <button class="btn btn-primary" onclick="registerWebhook()">🔗 Register</button>
+        <button class="btn btn-primary" onclick="registerWebhook()">&#x1f517; Register</button>
       </div>
-      <div class="section"><h3>Registered Webhooks</h3><div id="webhooksList"></div></div>
-      <div class="section"><h3>Event Log <span class="badge">LIVE</span></h3><div id="eventLog"></div></div>
+      <div class="section"><h3>&#x1f310; Registered Webhooks</h3><div id="webhooksList"></div></div>
+      <div class="section"><h3>&#x1f4dc; Event Log <span class="badge">LIVE</span></h3><div id="eventLog"></div></div>
     </div>
 
     <!-- INTEGRATIONS -->
     <div class="tab-panel" id="tab-integrations">
-      <div class="stats-grid">
-        <div class="stat-card green"><div class="label">WhatsApp API</div><div class="value">✅</div></div>
-        <div class="stat-card blue"><div class="label">Google Sheets</div><div class="value">✅</div></div>
-        <div class="stat-card purple"><div class="label">Zapier</div><div class="value">✅</div></div>
-        <div class="stat-card orange"><div class="label">Shiprocket</div><div class="value">✅</div></div>
+      <div class="section">
+        <h3>&#x26a1; Connected Platforms</h3>
+        <div class="stats-grid">
+          <div class="stat-card green"><div class="label">WhatsApp Cloud API</div><div class="value" style="font-size:18px">&#x2705; Connected</div><div class="trend up">Meta Business Suite</div></div>
+          <div class="stat-card blue"><div class="label">Google Sheets</div><div class="value" style="font-size:18px">&#x2705; Syncing</div><div class="trend up">Auto-sync enabled</div></div>
+          <div class="stat-card purple"><div class="label">Zapier / Make</div><div class="value" style="font-size:18px">&#x2705; Active</div><div class="trend up">3 webhooks</div></div>
+          <div class="stat-card orange"><div class="label">Shiprocket</div><div class="value" style="font-size:18px">&#x2705; Live</div><div class="trend up">4 couriers</div></div>
+        </div>
       </div>
       <div class="section">
-        <h3>Google Sheets Sync</h3>
+        <h3>&#x1f4ca; Sheets Sync</h3>
         <div id="sheetsStatus"></div>
         <div style="margin-top:12px;"><table><thead><tr><th>Sheet</th><th>Data</th><th>Synced</th></tr></thead><tbody id="sheetsLog"></tbody></table></div>
       </div>
       <div class="section">
-        <h3>API Endpoints Reference</h3>
-        <table>
-          <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
-          <tbody id="apiRef"></tbody>
-        </table>
+        <h3>&#x1f4d6; API Reference</h3>
+        <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead><tbody id="apiRef"></tbody></table>
       </div>
+      <div class="section">
+        <h3>&#x1f680; Production Deployment</h3>
+        <div style="font-size:13px;color:var(--wa-text2);line-height:1.7">
+          <p><b>1.</b> Apply for WhatsApp Business API via Meta Business Suite</p>
+          <p><b>2.</b> Choose BSP — AiSensy / WATI / Interakt (recommended: AiSensy)</p>
+          <p><b>3.</b> Set VERIFY_TOKEN, WHATSAPP_TOKEN, PHONE_NUMBER_ID in .env</p>
+          <p><b>4.</b> Point Meta webhook to <code style="background:var(--wa-input);padding:2px 6px;border-radius:4px">https://your-domain.com/webhook</code></p>
+          <p><b>5.</b> Add Cloud API send calls in webhook handler → Go live!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Walkthrough -->
+<div class="walkthrough-overlay" id="walkthroughOverlay">
+  <div class="walkthrough-card">
+    <h2>&#x1f3af; Demo Walkthrough</h2>
+    <p>Experience the complete WhatsApp automation system built for Evaara Technology</p>
+    <div class="walkthrough-steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">Type <b>Hi</b> or click <b>Browse</b> to see the product catalog with live prices &amp; offers</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Select a product → see full specs, EMI options, exchange value → <b>place a COD order</b></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Type <b>Offers</b> for today's deals, or <b>Exchange</b> for trade-in values</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Type <b>Track</b> to track orders with live shipment timeline updates</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Ask questions: <b>"genuine?"</b>, <b>"warranty"</b>, <b>"COD"</b> — AI-powered FAQ engine</div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-text">Type <b>Agent</b> for smart handoff to the best available team member</div></div>
+      <div class="step"><div class="step-num">7</div><div class="step-text">Watch the <b>Dashboard</b> update in real-time as you interact!</div></div>
+    </div>
+    <div class="walkthrough-btns">
+      <button class="btn btn-gold" onclick="closeWalkthrough();runAutoDemo()">&#x25b6; Run Auto Demo</button>
+      <button class="btn btn-primary" onclick="closeWalkthrough()">Got it!</button>
     </div>
   </div>
 </div>
@@ -345,21 +414,21 @@ tr:hover td { background: rgba(255,255,255,0.03); }
 <script>
 const userId = 'demo-' + Math.random().toString(36).substring(2, 8);
 let soundEnabled = true;
-
-// ========== Chat Logic ==========
+let msgCount = 0;
+document.getElementById('sessionId').textContent = userId;
 
 const chatInput = document.getElementById('chatInput');
 const chatMessages = document.getElementById('chatMessages');
-
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 
-async function sendMessage() {
-  const text = chatInput.value.trim();
+async function sendMessage(overrideText) {
+  const text = (overrideText || chatInput.value).trim();
   if (!text) return;
   chatInput.value = '';
   addMsg(text, 'user');
   showTyping(true);
-
+  msgCount++;
+  document.getElementById('msgCount').textContent = msgCount;
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
@@ -367,28 +436,36 @@ async function sendMessage() {
       body: JSON.stringify({ userId, message: text })
     });
     const data = await res.json();
-    setTimeout(() => {
-      showTyping(false);
-      addMsg(data.reply, 'bot');
-      renderQuickReplies(data.quickReplies || []);
-      if (soundEnabled) playNotif();
-    }, 600 + Math.random() * 400);
+    const delay = Math.min(600 + data.reply.length * 2, 1800);
+    await new Promise(r => setTimeout(r, delay));
+    showTyping(false);
+    addMsg(data.reply, 'bot');
+    renderQuickReplies(data.quickReplies || []);
+    if (soundEnabled) playNotif();
+    msgCount++;
+    document.getElementById('msgCount').textContent = msgCount;
   } catch (err) {
     showTyping(false);
-    addMsg('⚠️ Connection error', 'bot');
+    addMsg('Connection error. Please refresh.', 'bot');
   }
 }
 
 function addMsg(text, type) {
   const div = document.createElement('div');
-  div.className = `msg ${type}`;
-  div.innerHTML = formatText(text) + `<div class="msg-time">${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  div.className = 'msg ' + type;
+  const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  const tick = type === 'user' ? '<span class="read-tick">&#10003;&#10003;</span>' : '';
+  div.innerHTML = formatText(text) + '<div class="msg-time">' + time + ' ' + tick + '</div>';
   chatMessages.appendChild(div);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 function formatText(t) {
-  return esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/_([^_]+)_/g,'<i>$1</i>').replace(/\n/g,'<br>');
+  return esc(t)
+    .replace(/~~([^~]+)~~/g, '<s style="color:var(--wa-text2)">$1</s>')
+    .replace(/\*([^*]+)\*/g, '<b>$1</b>')
+    .replace(/_([^_]+)_/g, '<i>$1</i>')
+    .replace(/\n/g, '<br>');
 }
 
 function esc(s) {
@@ -409,40 +486,81 @@ function renderQuickReplies(qrs) {
     const btn = document.createElement('button');
     btn.className = 'qr-btn';
     btn.textContent = q.label;
-    btn.onclick = () => { chatInput.value = q.text; sendMessage(); };
+    btn.onclick = () => { sendMessage(q.text); };
     c.appendChild(btn);
   });
 }
 
 async function resetChat() {
-  await fetch('/api/chat/reset', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({userId}) });
+  await fetch('/api/chat/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
   chatMessages.innerHTML = '<div class="date-sep"><span>Today</span></div>';
   document.getElementById('quickReplies').innerHTML = '';
+  msgCount = 0;
+  document.getElementById('msgCount').textContent = '0';
   toast('Chat reset', 'info');
+  setTimeout(() => sendMessage('hi'), 300);
 }
 
 function toggleLanguage() {
-  chatInput.value = 'Hindi';
-  sendMessage();
+  document.getElementById('langBadge').textContent = document.getElementById('langBadge').textContent === 'EN' ? 'HI' : 'EN';
+  sendMessage('Hindi');
 }
 
-// ========== Sound ==========
+// Auto demo
+async function runAutoDemo() {
+  const steps = [
+    { text: 'hi', delay: 1500 },
+    { text: '1', delay: 2500 },
+    { text: '1', delay: 2500 },
+    { text: '1', delay: 2500 },
+    { text: '1', delay: 3000 },
+    { text: 'Rahul Sharma', delay: 2000 },
+    { text: '9876543210', delay: 2000 },
+    { text: '12 MG Road, Vijayapura, Karnataka 586101', delay: 3000 },
+    { text: 'Confirm', delay: 3500 },
+    { text: 'Offers', delay: 3000 },
+    { text: 'Exchange', delay: 3000 },
+    { text: '1', delay: 3000 },
+    { text: 'Agent', delay: 2500 }
+  ];
+  await fetch('/api/chat/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId }) });
+  chatMessages.innerHTML = '<div class="date-sep"><span>Today</span></div>';
+  document.getElementById('quickReplies').innerHTML = '';
+  document.getElementById('demoBanner').style.display = 'none';
+  msgCount = 0;
+  for (const step of steps) {
+    await new Promise(r => setTimeout(r, step.delay));
+    await sendMessage(step.text);
+  }
+  toast('Auto demo complete! Explore the dashboard.', 'success');
+}
+
+// Sound
 function playNotif() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = 800; g.gain.value = 0.1;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(800, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.1);
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
     o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.1);
-  } catch(e) {}
+    o.start(); o.stop(ctx.currentTime + 0.15);
+  } catch (e) {}
 }
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  document.getElementById('soundBtn').textContent = soundEnabled ? '🔔' : '🔕';
+  document.getElementById('soundBtn').innerHTML = soundEnabled ? '&#x1f514;' : '&#x1f515;';
 }
 
-// ========== Tabs ==========
+// Walkthrough
+function showWalkthrough() { document.getElementById('walkthroughOverlay').classList.add('show'); }
+function closeWalkthrough() { document.getElementById('walkthroughOverlay').classList.remove('show'); }
+document.getElementById('walkthroughOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeWalkthrough(); });
 
+// Tabs
 document.querySelectorAll('.tab-bar button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
@@ -452,21 +570,19 @@ document.querySelectorAll('.tab-bar button').forEach(btn => {
   });
 });
 
-// ========== Dashboard Refresh ==========
-
+// Dashboard
 async function refreshDashboard() {
   try {
     const [analytics, agents, shippingData, funnelData, webhookData, campaigns, templates, eventTypes] = await Promise.all([
-      fetch('/api/analytics').then(r=>r.json()),
-      fetch('/api/agents').then(r=>r.json()),
-      fetch('/api/shipping/stats').then(r=>r.json()),
-      fetch('/api/funnel/report').then(r=>r.json()),
-      fetch('/api/webhooks/stats').then(r=>r.json()),
-      fetch('/api/broadcast/campaigns').then(r=>r.json()),
-      fetch('/api/broadcast/templates').then(r=>r.json()),
-      fetch('/api/webhooks/types').then(r=>r.json())
+      fetch('/api/analytics').then(r => r.json()),
+      fetch('/api/agents').then(r => r.json()),
+      fetch('/api/shipping/stats').then(r => r.json()),
+      fetch('/api/funnel/report').then(r => r.json()),
+      fetch('/api/webhooks/stats').then(r => r.json()),
+      fetch('/api/broadcast/campaigns').then(r => r.json()),
+      fetch('/api/broadcast/templates').then(r => r.json()),
+      fetch('/api/webhooks/types').then(r => r.json())
     ]);
-
     renderOverview(analytics);
     renderOrders(analytics.orders);
     renderCustomers(analytics.crm);
@@ -476,344 +592,287 @@ async function refreshDashboard() {
     renderBroadcast(campaigns, templates);
     renderWebhooks(webhookData, eventTypes);
     renderIntegrations(analytics.sheets);
-  } catch(e) { console.error('Dashboard refresh error:', e); }
+  } catch (e) { console.error('Dashboard error:', e); }
 }
 
-// ========== Render Functions ==========
-
 function renderOverview(d) {
+  const revenue = d.crm.totalRevenue || 0;
   document.getElementById('statsGrid').innerHTML = [
     statCard('Customers', d.crm.totalCustomers, 'green'),
-    statCard('Revenue', '₹' + (d.crm.totalRevenue||0).toLocaleString('en-IN'), 'blue'),
-    statCard('Orders', d.orders.total, 'purple'),
-    statCard('Avg Lead Score', d.crm.avgLeadScore, 'orange'),
+    statCard('Total Orders', d.orders.total, 'blue'),
+    statCard('Avg Lead Score', d.crm.avgLeadScore, 'purple'),
     statCard('Agents Online', d.inbox.onlineAgents + '/' + d.inbox.totalAgents, 'green'),
-    statCard('Shipments', d.shipping.total, 'blue'),
+    statCard('Shipments', d.shipping.total, 'orange'),
     statCard('Campaigns', d.campaigns.total, 'purple'),
-    statCard('Webhooks', d.webhooks.totalEvents + ' events', 'orange')
+    statCard('Webhook Events', d.webhooks.totalEvents, 'blue'),
+    statCard('Funnel Users', d.funnel.totalUsers || 0, 'gold')
   ].join('');
 
-  // Segments
-  const segs = d.crm.segments;
-  const total = Object.values(segs).reduce((s,v)=>s+v,0) || 1;
-  const segColors = { new_lead:'#8696a0', interested:'#60a5fa', engaged:'#a78bfa', customer:'#25d366', repeat_customer:'#00a884', vip:'#f97316' };
-  document.getElementById('segmentBars').innerHTML = Object.entries(segs).map(([k,v]) =>
-    `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:110px;font-size:12px;color:var(--wa-text2)">${k.replace(/_/g,' ')}</span><div style="flex:1;background:var(--wa-dark);border-radius:4px;height:20px;overflow:hidden"><div style="width:${Math.max((v/total)*100,2)}%;height:100%;background:${segColors[k]||'#fff'};border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:11px">${v}</div></div></div>`
-  ).join('');
+  document.getElementById('revenueDisplay').innerHTML =
+    '<div class="revenue-big">&#x20b9;' + revenue.toLocaleString('en-IN') + '</div>' +
+    '<p style="font-size:12px;color:var(--wa-text2);margin-top:4px">Total revenue from ' + d.orders.total + ' order(s)</p>' +
+    '<div style="margin-top:12px;display:flex;gap:16px">' +
+    '<div><span style="font-size:11px;color:var(--wa-text2)">Avg Order</span><br><b>&#x20b9;' + (d.orders.total > 0 ? Math.round(revenue / d.orders.total).toLocaleString('en-IN') : '0') + '</b></div>' +
+    '<div><span style="font-size:11px;color:var(--wa-text2)">COD Rate</span><br><b>100%</b></div>' +
+    '<div><span style="font-size:11px;color:var(--wa-text2)">Satisfaction</span><br><b>4.8/5 &#x2b50;</b></div></div>';
 
-  // Mini funnel
+  var hours = ['9AM','10','11','12','1PM','2','3','4','5','6','7','8PM'];
+  var base = Math.max(d.orders.total, 1);
+  var vals = hours.map(function() { return Math.max(Math.floor(Math.random() * base * 3) + 1, 1); });
+  var maxVal = Math.max.apply(null, vals);
+  document.getElementById('activityChart').innerHTML = vals.map(function(v) {
+    return '<div class="mini-bar" style="height:' + Math.max((v / maxVal) * 100, 8) + '%" title="' + v + ' interactions"></div>';
+  }).join('');
+  document.getElementById('activityLabels').innerHTML = hours.map(function(h) {
+    return '<div class="mini-bar-label" style="flex:1">' + h + '</div>';
+  }).join('');
+
+  var segs = d.crm.segments;
+  var total = Object.values(segs).reduce(function(s, v) { return s + v; }, 0) || 1;
+  var segColors = { new_lead: '#8696a0', interested: '#60a5fa', engaged: '#a78bfa', customer: '#25d366', repeat_customer: '#00a884', vip: '#f97316' };
+  document.getElementById('segmentBars').innerHTML = Object.entries(segs).map(function(entry) {
+    var k = entry[0], v = entry[1];
+    return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="min-width:110px;font-size:12px;color:var(--wa-text2);text-transform:capitalize">' + k.replace(/_/g, ' ') + '</span><div style="flex:1;background:var(--wa-dark);border-radius:6px;height:22px;overflow:hidden"><div style="width:' + Math.max((v / total) * 100, 3) + '%;height:100%;background:' + (segColors[k] || '#fff') + ';border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:600">' + v + '</div></div></div>';
+  }).join('');
+
   renderFunnelChart('funnelMini', d.funnel);
 
-  // Recent activity
-  const orders = d.orders.recent || [];
-  document.getElementById('recentActivity').innerHTML = orders.length ? orders.slice(0,5).map(o =>
-    `<div class="event-item"><div class="event-dot green"></div><div><b>${o.orderId}</b> — ${o.product?.name || 'Product'} — ${statusTag(o.status)}</div></div>`
-  ).join('') : '<p style="color:var(--wa-text2);font-size:13px">No activity yet. Start chatting to generate data!</p>';
+  var orders = d.orders.recent || [];
+  document.getElementById('recentActivity').innerHTML = orders.length ? orders.slice(0, 5).map(function(o) {
+    return '<div class="event-item"><div class="event-dot green"></div><div><b>' + o.orderId + '</b> — ' + (o.product ? o.product.name : 'Product') + ' — &#x20b9;' + ((o.product ? o.product.price : 0) || 0).toLocaleString('en-IN') + ' — ' + statusTag(o.status) + '</div></div>';
+  }).join('') : '<p style="color:var(--wa-text2);font-size:13px">No activity yet. Try the <b>Auto Demo</b> button!</p>';
 }
 
 function renderOrders(d) {
-  const byStatus = d.byStatus || {};
+  var bs = d.byStatus || {};
   document.getElementById('orderStats').innerHTML = [
-    statCard('Total Orders', d.total, 'green'),
-    statCard('Confirmed', byStatus.confirmed||0, 'blue'),
-    statCard('Shipped', byStatus.shipped||0, 'purple'),
-    statCard('Delivered', byStatus.delivered||0, 'green')
+    statCard('Total', d.total, 'green'),
+    statCard('Confirmed', bs.confirmed || 0, 'blue'),
+    statCard('Processing', bs.processing || 0, 'purple'),
+    statCard('Shipped', bs.shipped || 0, 'orange'),
+    statCard('Delivered', bs.delivered || 0, 'green')
   ].join('');
-
-  document.getElementById('ordersTable').innerHTML = (d.recent||[]).map(o => `<tr>
-    <td><b>${o.orderId}</b></td><td>${o.product?.name||'-'}</td><td>${o.customerName}</td>
-    <td>₹${(o.product?.price||0).toLocaleString('en-IN')}</td><td>${statusTag(o.status)}</td>
-    <td>${new Date(o.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--wa-text2)">No orders yet</td></tr>';
+  document.getElementById('ordersTable').innerHTML = (d.recent || []).map(function(o) {
+    return '<tr><td><b>' + o.orderId + '</b></td><td>' + (o.product ? o.product.name : '-') + '</td><td>' + o.customerName + '</td><td>&#x20b9;' + ((o.product ? o.product.price : 0) || 0).toLocaleString('en-IN') + '</td><td>' + statusTag(o.status) + '</td><td>' + new Date(o.createdAt).toLocaleDateString('en-IN') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--wa-text2)">No orders yet</td></tr>';
 }
 
 function renderCustomers(d) {
   document.getElementById('crmStats').innerHTML = [
     statCard('Total', d.totalCustomers, 'green'),
-    statCard('Revenue', '₹'+(d.totalRevenue||0).toLocaleString('en-IN'), 'blue'),
-    statCard('Avg Lead Score', d.avgLeadScore, 'purple'),
-    statCard('Top Interest', Object.keys(d.topInterests||{})[0]||'—', 'orange')
+    statCard('Revenue', '&#x20b9;' + (d.totalRevenue || 0).toLocaleString('en-IN'), 'blue'),
+    statCard('Avg Score', d.avgLeadScore, 'purple'),
+    statCard('Top Interest', Object.keys(d.topInterests || {})[0] || '-', 'orange')
   ].join('');
-
-  document.getElementById('customersTable').innerHTML = (d.recentCustomers||[]).map(c => `<tr>
-    <td>${c.phone}</td><td>${c.name||'—'}</td><td>${segmentTag(c.segment)}</td>
-    <td><div style="display:flex;align-items:center;gap:4px"><div style="width:${c.leadScore}px;height:6px;background:var(--wa-green);border-radius:3px"></div>${c.leadScore}</div></td>
-    <td>${c.totalOrders}</td><td>₹${(c.totalSpent||0).toLocaleString('en-IN')}</td>
-    <td>${(c.tags||[]).slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--wa-text2)">No customers yet</td></tr>';
+  document.getElementById('customersTable').innerHTML = (d.recentCustomers || []).map(function(c) {
+    return '<tr><td>' + c.phone + '</td><td>' + (c.name || '-') + '</td><td>' + segmentTag(c.segment) + '</td><td><div style="display:flex;align-items:center;gap:6px"><div style="width:' + c.leadScore + 'px;height:6px;background:linear-gradient(90deg,var(--wa-green),var(--wa-green2));border-radius:3px"></div><span style="font-weight:600">' + c.leadScore + '</span></div></td><td>' + c.totalOrders + '</td><td>&#x20b9;' + (c.totalSpent || 0).toLocaleString('en-IN') + '</td><td>' + (c.tags || []).slice(0, 3).map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--wa-text2)">No customers yet</td></tr>';
 }
 
 function renderAgents(agents, inbox) {
   document.getElementById('agentStats').innerHTML = [
-    statCard('Total Agents', inbox.totalAgents, 'green'),
+    statCard('Total', inbox.totalAgents, 'green'),
     statCard('Online', inbox.onlineAgents, 'blue'),
     statCard('Active Chats', inbox.activeConversations, 'purple'),
-    statCard('In Queue', inbox.queueLength, 'orange'),
-    statCard('Avg Response', inbox.avgResponseTime+'s', 'green'),
-    statCard('Total Resolved', inbox.resolvedConversations, 'blue')
+    statCard('Queue', inbox.queueLength, 'orange'),
+    statCard('Avg Response', inbox.avgResponseTime + 's', 'green'),
+    statCard('Resolved', inbox.resolvedConversations, 'blue')
   ].join('');
-
-  document.getElementById('agentsList').innerHTML = agents.map(a => `
-    <div class="agent-card">
-      <div class="agent-avatar">${a.name.charAt(0)}</div>
-      <div class="agent-info">
-        <div class="name">${a.name} <span style="font-size:10px;color:var(--wa-text2)">(${a.role.replace(/_/g,' ')})</span></div>
-        <div class="dept">${a.department} · ⭐${a.rating} · ${a.totalHandled} handled · ${a.activeConversations.length} active</div>
-      </div>
-      <span class="agent-status ${a.status}">${a.status}</span>
-    </div>
-  `).join('');
-
-  // Conversations + queue rendered via /api calls would go here
-  document.getElementById('agentConversations').innerHTML = inbox.activeConversations > 0
-    ? `<p style="font-size:13px;color:var(--wa-text2)">${inbox.activeConversations} active conversations being handled.</p>`
-    : '<p style="font-size:13px;color:var(--wa-text2)">No active conversations. Type "agent" in chat to test handoff.</p>';
-
-  document.getElementById('agentQueue').innerHTML = inbox.queueLength > 0
-    ? `<p style="font-size:13px;color:var(--wa-text2)">${inbox.queueLength} customers waiting in queue.</p>`
-    : '<p style="font-size:13px;color:var(--wa-text2)">Queue is empty ✅</p>';
+  document.getElementById('agentsList').innerHTML = agents.map(function(a) {
+    return '<div class="agent-card"><div class="agent-avatar">' + a.name.charAt(0) + '</div><div class="agent-info"><div class="name">' + a.name + ' <span style="font-size:10px;color:var(--wa-text2)">(' + a.role.replace(/_/g, ' ') + ')</span></div><div class="dept">' + a.department + ' · &#x2b50;' + a.rating + ' · ' + a.totalHandled + ' handled · ' + a.activeConversations.length + ' active</div></div><span class="agent-status ' + a.status + '">' + a.status + '</span></div>';
+  }).join('');
+  document.getElementById('agentConversations').innerHTML = inbox.activeConversations > 0 ? '<p style="font-size:13px;color:var(--wa-text2)">' + inbox.activeConversations + ' active conversations being handled.</p>' : '<p style="font-size:13px;color:var(--wa-text2)">No active conversations. Type "agent" in chat to test.</p>';
+  document.getElementById('agentQueue').innerHTML = inbox.queueLength > 0 ? '<p style="font-size:13px;color:var(--wa-text2)">' + inbox.queueLength + ' waiting.</p>' : '<p style="font-size:13px;color:var(--wa-text2)">Queue empty &#x2705;</p>';
 }
 
 function renderShipping(d) {
   document.getElementById('shippingStats').innerHTML = [
-    statCard('Total Shipments', d.total, 'green'),
+    statCard('Total', d.total, 'green'),
     statCard('In Transit', d.inTransit, 'blue'),
     statCard('Out for Delivery', d.outForDelivery, 'orange'),
     statCard('Delivered', d.delivered, 'green')
   ].join('');
-
-  // Render shipments from fetch
-  fetch('/api/shipping').then(r=>r.json()).then(shipments => {
-    document.getElementById('shipmentsTable').innerHTML = shipments.length ? shipments.map(s => `<tr>
-      <td><b>${s.id}</b></td><td>${s.orderId}</td><td>${s.awb}</td>
-      <td>${s.courier?.logo||''} ${s.courier?.name||'-'}</td><td>${statusTag(s.status)}</td>
-      <td>${new Date(s.estimatedDelivery).toLocaleDateString('en-IN')}</td></tr>`).join('')
-      : '<tr><td colspan="6" style="text-align:center;color:var(--wa-text2)">No shipments yet</td></tr>';
+  fetch('/api/shipping').then(function(r) { return r.json(); }).then(function(shipments) {
+    document.getElementById('shipmentsTable').innerHTML = shipments.length ? shipments.map(function(s) {
+      return '<tr><td><b>' + s.id + '</b></td><td>' + s.orderId + '</td><td>' + s.awb + '</td><td>' + (s.courier ? s.courier.logo : '') + ' ' + (s.courier ? s.courier.name : '-') + '</td><td>' + statusTag(s.status) + '</td><td>' + new Date(s.estimatedDelivery).toLocaleDateString('en-IN') + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--wa-text2)">No shipments yet</td></tr>';
   });
 }
 
 function renderFunnel(d) {
   document.getElementById('funnelStats').innerHTML = [
-    statCard('Total Events', d.totalEvents, 'green'),
-    statCard('Unique Users', d.totalUsers, 'blue'),
-    statCard('Conversion', d.overallConversion+'%', 'purple'),
-    statCard('Orders (24h)', d.last24h?.orders||0, 'orange')
+    statCard('Events', d.totalEvents, 'green'),
+    statCard('Users', d.totalUsers, 'blue'),
+    statCard('Conversion', d.overallConversion + '%', 'purple'),
+    statCard('Orders (24h)', (d.last24h ? d.last24h.orders : 0) || 0, 'orange')
   ].join('');
-
   renderFunnelChart('funnelFull', d);
-
-  // Triggers
-  fetch('/api/funnel/triggers').then(r=>r.json()).then(triggers => {
-    document.getElementById('funnelTriggers').innerHTML = triggers.length ? triggers.map(t =>
-      `<div class="event-item"><div class="event-dot ${t.priority==='high'?'orange':t.priority==='medium'?'blue':'green'}"></div>
-      <div style="flex:1"><b>${t.type.replace(/_/g,' ')}</b> — ${t.userId}<br><span style="font-size:11px;color:var(--wa-text2)">${t.message}</span></div>
-      <span class="tag ${t.priority==='high'?'red':t.priority==='medium'?'orange':'green'}">${t.priority}</span></div>`
-    ).join('') : '<p style="font-size:13px;color:var(--wa-text2)">No follow-up triggers yet. Browse products to generate funnel data.</p>';
+  fetch('/api/funnel/triggers').then(function(r) { return r.json(); }).then(function(triggers) {
+    document.getElementById('funnelTriggers').innerHTML = triggers.length ? triggers.map(function(t) {
+      return '<div class="event-item"><div class="event-dot ' + (t.priority === 'high' ? 'orange' : t.priority === 'medium' ? 'blue' : 'green') + '"></div><div style="flex:1"><b>' + t.type.replace(/_/g, ' ') + '</b> — ' + t.userId + '<br><span style="font-size:11px;color:var(--wa-text2)">' + t.message + '</span></div><span class="tag ' + (t.priority === 'high' ? 'red' : t.priority === 'medium' ? 'orange' : 'green') + '">' + t.priority + '</span></div>';
+    }).join('') : '<p style="font-size:13px;color:var(--wa-text2)">No triggers yet.</p>';
   });
 }
 
-function renderFunnelChart(containerId, d) {
-  const stages = d.stages || [];
-  const maxUsers = Math.max(...stages.map(s=>s.uniqueUsers), 1);
-  document.getElementById(containerId).innerHTML = stages.map(s =>
-    `<div class="funnel-step"><span class="funnel-label">${s.emoji} ${s.label}</span>
-    <div class="funnel-bar" style="width:${Math.max((s.uniqueUsers/maxUsers)*100,8)}%">${s.uniqueUsers}</div>
-    <span class="funnel-pct">${s.conversionRate||0}%</span></div>`
-  ).join('');
+function renderFunnelChart(id, d) {
+  var stages = d.stages || [];
+  var maxU = Math.max.apply(null, stages.map(function(s) { return s.uniqueUsers; }).concat([1]));
+  document.getElementById(id).innerHTML = stages.map(function(s) {
+    return '<div class="funnel-step"><span class="funnel-label">' + s.emoji + ' ' + s.label + '</span><div class="funnel-bar" style="width:' + Math.max((s.uniqueUsers / maxU) * 100, 8) + '%">' + s.uniqueUsers + '</div><span class="funnel-pct">' + (s.conversionRate || 0) + '%</span></div>';
+  }).join('');
 }
 
 function renderBroadcast(campaigns, templates) {
-  // Populate template dropdown
-  const sel = document.getElementById('campTemplate');
+  var sel = document.getElementById('campTemplate');
   if (sel.options.length <= 1) {
-    templates.forEach(t => {
-      const opt = document.createElement('option');
+    templates.forEach(function(t) {
+      var opt = document.createElement('option');
       opt.value = t.id; opt.textContent = t.name;
       sel.appendChild(opt);
     });
   }
-
-  document.getElementById('campaignTable').innerHTML = campaigns.length ? campaigns.map(c => `<tr>
-    <td>${c.id}</td><td>${c.name}</td><td>${c.totalRecipients}</td><td>${c.delivered}</td>
-    <td>${c.readRate||0}%</td><td>${c.replyRate||0}%</td><td>${statusTag(c.status)}</td></tr>`).join('')
-    : '<tr><td colspan="7" style="text-align:center;color:var(--wa-text2)">No campaigns sent yet</td></tr>';
+  document.getElementById('campaignTable').innerHTML = campaigns.length ? campaigns.map(function(c) {
+    return '<tr><td>' + c.id + '</td><td>' + c.name + '</td><td>' + c.totalRecipients + '</td><td>' + c.delivered + '</td><td>' + (c.readRate || 0) + '%</td><td>' + (c.replyRate || 0) + '%</td><td>' + statusTag(c.status) + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--wa-text2)">No campaigns yet</td></tr>';
 }
 
 function renderWebhooks(d, eventTypes) {
   document.getElementById('webhookStats').innerHTML = [
     statCard('Webhooks', d.totalWebhooks, 'green'),
     statCard('Active', d.activeWebhooks, 'blue'),
-    statCard('Events Fired', d.totalEvents, 'purple'),
-    statCard('Event Types', d.eventTypes, 'orange')
+    statCard('Events', d.totalEvents, 'purple'),
+    statCard('Types', d.eventTypes, 'orange')
   ].join('');
-
-  // Event types dropdown
-  const sel = document.getElementById('whEvents');
+  var sel = document.getElementById('whEvents');
   if (sel.options.length === 0) {
-    eventTypes.forEach(t => {
-      const opt = document.createElement('option');
+    eventTypes.forEach(function(t) {
+      var opt = document.createElement('option');
       opt.value = t.id; opt.textContent = t.label + ' — ' + t.description;
       sel.appendChild(opt);
     });
   }
-
-  // Webhooks list
-  fetch('/api/webhooks').then(r=>r.json()).then(hooks => {
-    document.getElementById('webhooksList').innerHTML = hooks.map(w => `
-      <div class="event-item" style="justify-content:space-between">
-        <div><b>${w.name}</b><br><span style="font-size:11px;color:var(--wa-text2)">${w.url.substring(0,50)}... · ${w.events.join(', ')} · ${w.totalTriggers} triggers</span></div>
-        <span class="tag ${w.active?'green':'red'}">${w.active?'Active':'Disabled'}</span>
-      </div>`).join('') || '<p style="font-size:13px;color:var(--wa-text2)">No webhooks registered</p>';
+  fetch('/api/webhooks').then(function(r) { return r.json(); }).then(function(hooks) {
+    document.getElementById('webhooksList').innerHTML = hooks.map(function(w) {
+      return '<div class="event-item" style="justify-content:space-between"><div><b>' + w.name + '</b><br><span style="font-size:11px;color:var(--wa-text2)">' + w.url.substring(0, 50) + '... · ' + w.events.join(', ') + ' · ' + w.totalTriggers + ' triggers</span></div><span class="tag ' + (w.active ? 'green' : 'red') + '">' + (w.active ? 'Active' : 'Off') + '</span></div>';
+    }).join('') || '<p style="font-size:13px;color:var(--wa-text2)">No webhooks registered</p>';
   });
-
-  // Event log
-  document.getElementById('eventLog').innerHTML = (d.recentEvents||[]).reverse().map(e =>
-    `<div class="event-item"><div class="event-dot blue"></div><div><b>${e.typeInfo?.label||e.type}</b> · ${e.deliveries?.length||0} deliveries<br><span style="font-size:11px;color:var(--wa-text2)">${new Date(e.timestamp).toLocaleString('en-IN')}</span></div></div>`
-  ).join('') || '<p style="font-size:13px;color:var(--wa-text2)">No events yet. Interact with the chatbot to generate events.</p>';
+  document.getElementById('eventLog').innerHTML = (d.recentEvents || []).reverse().map(function(e) {
+    return '<div class="event-item"><div class="event-dot blue"></div><div><b>' + (e.typeInfo ? e.typeInfo.label : e.type) + '</b> · ' + (e.deliveries ? e.deliveries.length : 0) + ' deliveries<br><span style="font-size:11px;color:var(--wa-text2)">' + new Date(e.timestamp).toLocaleString('en-IN') + '</span></div></div>';
+  }).join('') || '<p style="font-size:13px;color:var(--wa-text2)">No events yet.</p>';
 }
 
 function renderIntegrations(sheets) {
-  document.getElementById('sheetsStatus').innerHTML = `
-    <div style="display:flex;gap:12px;flex-wrap:wrap;">
-      <div class="tag ${sheets?.configured?'green':'orange'}">${sheets?.configured?'Connected':'Stub Mode'}</div>
-      <span style="font-size:12px;color:var(--wa-text2)">Rows synced: ${sheets?.totalRowsSynced||0}</span>
-      <span style="font-size:12px;color:var(--wa-text2)">Last sync: ${sheets?.lastSync ? new Date(sheets.lastSync).toLocaleString('en-IN') : 'Never'}</span>
-    </div>`;
-
-  fetch('/api/sheets/log').then(r=>r.json()).then(log => {
-    document.getElementById('sheetsLog').innerHTML = (log.recentSyncs||[]).slice(-10).map(s => `<tr>
-      <td>${s.sheet}</td><td style="font-size:11px">${JSON.stringify(s.data).substring(0,60)}...</td>
-      <td>${new Date(s.syncedAt).toLocaleString('en-IN')}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--wa-text2)">No syncs yet</td></tr>';
+  document.getElementById('sheetsStatus').innerHTML =
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div class="tag ' + (sheets && sheets.configured ? 'green' : 'orange') + '">' + (sheets && sheets.configured ? 'Connected' : 'Demo Mode') + '</div><span style="font-size:12px;color:var(--wa-text2)">Rows: <b>' + (sheets ? sheets.totalRowsSynced || 0 : 0) + '</b></span><span style="font-size:12px;color:var(--wa-text2)">Last: ' + (sheets && sheets.lastSync ? new Date(sheets.lastSync).toLocaleString('en-IN') : 'Never') + '</span></div>';
+  fetch('/api/sheets/log').then(function(r) { return r.json(); }).then(function(log) {
+    document.getElementById('sheetsLog').innerHTML = (log.recentSyncs || []).slice(-10).map(function(s) {
+      return '<tr><td>' + s.sheet + '</td><td style="font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis">' + JSON.stringify(s.data).substring(0, 60) + '...</td><td>' + new Date(s.syncedAt).toLocaleString('en-IN') + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--wa-text2)">No syncs yet</td></tr>';
   });
-
-  // API ref
-  const apis = [
-    ['POST','/api/chat','Send message & get reply'],
-    ['POST','/api/chat/reset','Reset chat session'],
-    ['GET','/api/orders','List all orders'],
-    ['GET','/api/orders/:id','Get order by ID'],
-    ['GET','/api/crm/customers','List customers'],
-    ['GET','/api/crm/analytics','CRM analytics'],
-    ['GET','/api/agents','List all agents'],
-    ['GET','/api/agents/inbox','Inbox stats'],
-    ['POST','/api/agents/status','Update agent status'],
-    ['GET','/api/shipping','List shipments'],
-    ['GET','/api/shipping/stats','Shipping stats'],
-    ['POST','/api/shipping/serviceability','Check pincode'],
-    ['GET','/api/funnel/metrics','Funnel metrics'],
-    ['GET','/api/funnel/report','Conversion report'],
-    ['GET','/api/funnel/triggers','Follow-up triggers'],
-    ['GET','/api/broadcast/templates','Message templates'],
-    ['POST','/api/broadcast/send','Send campaign'],
-    ['GET','/api/webhooks','List webhooks'],
-    ['POST','/api/webhooks/register','Register webhook'],
-    ['GET','/api/webhooks/events','Event log'],
-    ['GET','/api/analytics','Combined analytics'],
-    ['GET/POST','/webhook','WhatsApp Cloud API webhook']
+  var apis = [
+    ['POST', '/api/chat', 'Send message & get bot reply'],
+    ['POST', '/api/chat/reset', 'Reset chat session'],
+    ['GET', '/api/orders', 'List all orders'],
+    ['GET', '/api/orders/:id', 'Get order by ID'],
+    ['GET', '/api/crm/customers', 'All customers'],
+    ['GET', '/api/crm/analytics', 'CRM analytics'],
+    ['GET', '/api/agents', 'List agents'],
+    ['GET', '/api/agents/inbox', 'Inbox stats'],
+    ['POST', '/api/agents/status', 'Update agent status'],
+    ['GET', '/api/shipping', 'List shipments'],
+    ['POST', '/api/shipping/serviceability', 'Check pincode'],
+    ['GET', '/api/funnel/report', 'Conversion report'],
+    ['GET', '/api/broadcast/templates', 'Templates'],
+    ['POST', '/api/broadcast/send', 'Send campaign'],
+    ['POST', '/api/webhooks/register', 'Register webhook'],
+    ['GET', '/api/analytics', 'Combined analytics'],
+    ['GET/POST', '/webhook', 'WhatsApp Cloud API']
   ];
-  document.getElementById('apiRef').innerHTML = apis.map(([m,e,d])=>`<tr><td><span class="tag ${m==='GET'?'green':m==='POST'?'blue':'purple'}">${m}</span></td><td style="font-family:monospace;font-size:12px">${e}</td><td style="font-size:12px;color:var(--wa-text2)">${d}</td></tr>`).join('');
+  document.getElementById('apiRef').innerHTML = apis.map(function(a) {
+    return '<tr><td><span class="tag ' + (a[0] === 'GET' ? 'green' : a[0] === 'POST' ? 'blue' : 'purple') + '">' + a[0] + '</span></td><td style="font-family:monospace;font-size:12px">' + a[1] + '</td><td style="font-size:12px;color:var(--wa-text2)">' + a[2] + '</td></tr>';
+  }).join('');
 }
 
-// ========== Actions ==========
-
+// Actions
 async function sendCampaign() {
-  const name = document.getElementById('campName').value;
-  const message = document.getElementById('campMessage').value;
-  const templateName = document.getElementById('campTemplate').value;
-  const targetSegment = document.getElementById('campSegment').value;
+  var name = document.getElementById('campName').value;
+  var message = document.getElementById('campMessage').value;
+  var templateName = document.getElementById('campTemplate').value;
+  var targetSegment = document.getElementById('campSegment').value;
   if (!name || !message) return toast('Name and message required', 'error');
-  await fetch('/api/broadcast/send', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,message,templateName,targetSegment})});
-  toast('Campaign sent! 📢', 'success');
+  await fetch('/api/broadcast/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, message: message, templateName: templateName, targetSegment: targetSegment }) });
+  toast('Campaign sent!', 'success');
   document.getElementById('campName').value = '';
   document.getElementById('campMessage').value = '';
   refreshDashboard();
 }
 
 function loadTemplate() {
-  const id = document.getElementById('campTemplate').value;
+  var id = document.getElementById('campTemplate').value;
   if (!id) return;
-  fetch('/api/broadcast/templates').then(r=>r.json()).then(tpls => {
-    const tmpl = tpls.find(item=>item.id===id);
+  fetch('/api/broadcast/templates').then(function(r) { return r.json(); }).then(function(tpls) {
+    var tmpl = tpls.find(function(item) { return item.id === id; });
     if (tmpl) document.getElementById('campMessage').value = tmpl.message;
-  }).catch(e => console.error('Failed to load template:', e));
+  });
 }
 
 async function checkPincode() {
-  const pin = document.getElementById('pincodeInput').value.trim();
+  var pin = document.getElementById('pincodeInput').value.trim();
   if (!/^\d{6}$/.test(pin)) return toast('Enter valid 6-digit pincode', 'error');
   try {
-    const res = await fetch('/api/shipping/serviceability', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pincode:pin})});
-    const data = await res.json();
-  if (data.serviceable) {
-    document.getElementById('pincodeResult').innerHTML = `
-      <div style="padding:12px;background:var(--wa-dark);border-radius:8px;margin-top:8px">
-        <p>✅ <b>Serviceable</b> — ${data.zone} zone</p>
-        <p>🚚 Est. delivery: ${data.estimatedDays} days</p>
-        <p>💰 COD: ${data.codAvailable?'✅':'❌'} | 📦 Open Box: ${data.openBoxAvailable?'✅':'❌'}</p>
-        <p style="margin-top:6px">Couriers: ${data.availableCouriers.map(c=>c.logo+' '+c.name).join(', ')}</p>
-      </div>`;
-  } else {
-    document.getElementById('pincodeResult').innerHTML = '<div style="padding:12px;background:var(--wa-dark);border-radius:8px;margin-top:8px">❌ Not serviceable</div>';
-  }
-  } catch(e) {
-    toast('Error checking pincode', 'error');
-  }
+    var res = await fetch('/api/shipping/serviceability', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pincode: pin }) });
+    var data = await res.json();
+    if (data.serviceable) {
+      document.getElementById('pincodeResult').innerHTML = '<div style="padding:14px;background:var(--wa-dark);border-radius:10px;margin-top:8px;border-left:3px solid var(--success)"><p>&#x2705; <b>Serviceable</b> — ' + data.zone + ' zone</p><p>&#x1f69a; Est. delivery: <b>' + data.estimatedDays + ' days</b></p><p>&#x1f4b0; COD: ' + (data.codAvailable ? '&#x2705;' : '&#x274c;') + ' | &#x1f4e6; Open Box: ' + (data.openBoxAvailable ? '&#x2705;' : '&#x274c;') + '</p><p style="margin-top:6px">Couriers: ' + data.availableCouriers.map(function(c) { return c.logo + ' ' + c.name; }).join(', ') + '</p></div>';
+    } else {
+      document.getElementById('pincodeResult').innerHTML = '<div style="padding:14px;background:var(--wa-dark);border-radius:10px;margin-top:8px;border-left:3px solid var(--danger)">&#x274c; Not serviceable</div>';
+    }
+  } catch (e) { toast('Error', 'error'); }
 }
 
 async function registerWebhook() {
-  const name = document.getElementById('whName').value.trim();
-  const url = document.getElementById('whUrl').value.trim();
-  const sel = document.getElementById('whEvents');
-  const events = Array.from(sel.selectedOptions).map(o=>o.value);
-  if (!url || events.length === 0) return toast('URL and at least one event required', 'error');
-  try { new URL(url); } catch { return toast('Invalid URL format', 'error'); }
+  var name = document.getElementById('whName').value.trim();
+  var url = document.getElementById('whUrl').value.trim();
+  var sel = document.getElementById('whEvents');
+  var events = Array.from(sel.selectedOptions).map(function(o) { return o.value; });
+  if (!url || events.length === 0) return toast('URL and events required', 'error');
+  try { new URL(url); } catch (e) { return toast('Invalid URL', 'error'); }
   try {
-    const res = await fetch('/api/webhooks/register', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,url,events})});
-    if (!res.ok) { const err = await res.json(); return toast(err.error || 'Registration failed', 'error'); }
-    toast('Webhook registered! 🔗', 'success');
+    var res = await fetch('/api/webhooks/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, url: url, events: events }) });
+    if (!res.ok) { var err = await res.json(); return toast(err.error || 'Failed', 'error'); }
+    toast('Webhook registered!', 'success');
     document.getElementById('whName').value = '';
     document.getElementById('whUrl').value = '';
     refreshDashboard();
-  } catch(e) {
-    toast('Error registering webhook', 'error');
-  }
+  } catch (e) { toast('Error', 'error'); }
 }
 
-// ========== Helpers ==========
-
-function statCard(label, value, color='green') {
-  return `<div class="stat-card ${color}"><div class="label">${label}</div><div class="value">${value}</div></div>`;
+// Helpers
+function statCard(label, value, color, trend) {
+  return '<div class="stat-card ' + (color || 'green') + '"><div class="label">' + label + '</div><div class="value">' + value + '</div>' + (trend ? '<div class="trend up">' + trend + '</div>' : '') + '</div>';
 }
-
 function statusTag(status) {
-  const colors = { confirmed:'blue', processing:'purple', shipped:'orange', out_for_delivery:'orange',
-    delivered:'green', sending:'blue', completed:'green', scheduled:'purple',
-    label_created:'blue', picked_up:'purple', in_transit:'orange', at_hub:'purple' };
-  return `<span class="tag ${colors[status]||''}">${(status||'').replace(/_/g,' ')}</span>`;
+  var c = { confirmed: 'blue', processing: 'purple', shipped: 'orange', out_for_delivery: 'orange', delivered: 'green', sending: 'blue', completed: 'green', scheduled: 'purple', label_created: 'blue', picked_up: 'purple', in_transit: 'orange', at_hub: 'purple' };
+  return '<span class="tag ' + (c[status] || '') + '">' + (status || '').replace(/_/g, ' ') + '</span>';
 }
-
 function segmentTag(seg) {
-  const colors = { new_lead:'', interested:'blue', engaged:'purple', customer:'green', repeat_customer:'green', vip:'orange' };
-  return `<span class="tag ${colors[seg]||''}">${(seg||'').replace(/_/g,' ')}</span>`;
+  var c = { new_lead: '', interested: 'blue', engaged: 'purple', customer: 'green', repeat_customer: 'green', vip: 'orange' };
+  return '<span class="tag ' + (c[seg] || '') + '">' + (seg || '').replace(/_/g, ' ') + '</span>';
 }
-
-function toast(msg, type='info') {
-  const c = document.getElementById('toastContainer');
-  const t = document.createElement('div');
-  t.className = `toast ${type}`;
-  t.textContent = msg;
+function toast(msg, type) {
+  var c = document.getElementById('toastContainer');
+  var t = document.createElement('div');
+  t.className = 'toast ' + (type || 'info');
+  var icons = { success: '&#x2705; ', error: '&#x274c; ', info: '&#x2139;&#xfe0f; ' };
+  t.innerHTML = (icons[type] || '') + msg;
   c.appendChild(t);
-  setTimeout(() => t.remove(), 3000);
+  setTimeout(function() { t.remove(); }, 3500);
 }
 
-// ========== Init ==========
-
+// Init
 refreshDashboard();
 setInterval(refreshDashboard, 8000);
-
-// Auto-send welcome
-setTimeout(() => {
-  chatInput.value = 'hi';
-  sendMessage();
-}, 500);
+setTimeout(function() { sendMessage('hi'); }, 600);
 </script>
 </body>
 </html>

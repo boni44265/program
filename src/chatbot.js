@@ -1,7 +1,7 @@
 // Evaara WhatsApp Chatbot Engine — V3 Ultimate
 // AI-powered FAQ, EMI calculator, product compare, Hindi support, agent handoff, lead funnel
 const { v4: uuidv4 } = require('uuid');
-const { products, faqs } = require('./data/catalog');
+const { products, faqs, exchangeValues, offers } = require('./data/catalog');
 const orderManager = require('./orderManager');
 const crm = require('./crm');
 const sheetsSync = require('./sheetsSync');
@@ -99,6 +99,11 @@ function handleMessage(userId, rawMessage) {
   } else if (lower === 'compare') {
     session.state = 'COMPARE_SELECT_1';
     reply = buildModelList("📊 *Product Comparison*\n\nSelect *first* product:");
+  } else if (lower === 'offers' || lower === 'deals' || lower === 'offer' || lower === 'deal' || lower === 'discount') {
+    reply = buildOffersList();
+  } else if (lower === 'exchange' || lower === 'trade' || lower === 'tradein' || lower === 'trade-in') {
+    session.state = 'EXCHANGE_SELECT';
+    reply = buildExchangeList();
   } else if (lower.startsWith('pincode ') || lower.startsWith('pin ')) {
     const pin = message.split(/\s+/)[1];
     const result = shipping.checkServiceability(pin);
@@ -153,6 +158,9 @@ function handleMessage(userId, rawMessage) {
       case 'REVIEW_COMMENT':
         reply = handleReviewComment(session, message);
         break;
+      case 'EXCHANGE_SELECT':
+        reply = handleExchangeSelect(session, message);
+        break;
       default:
         // AI-powered smart FAQ matching
         const smartResult = smartFAQ.smartMatch(lower);
@@ -180,7 +188,9 @@ function getQuickReplies(state, lang = 'en') {
         { text: '1', label: isHi ? '📱 देखें' : '📱 Browse' },
         { text: '3', label: isHi ? '🛒 ऑर्डर' : '🛒 Order' },
         { text: '4', label: isHi ? '📦 ट्रैक' : '📦 Track' },
+        { text: 'Offers', label: '🔥 Offers' },
         { text: 'EMI', label: '💳 EMI' },
+        { text: 'Exchange', label: '♻️ Exchange' },
         { text: 'Compare', label: '📊 Compare' },
         { text: 'Agent', label: isHi ? '👨‍💼 एजेंट' : '👨‍💼 Agent' }
       ];
@@ -266,6 +276,11 @@ function handleMainMenu(session, input, lang) {
     case '7': case 'hindi': case 'english':
       session.language = session.language === 'hi' ? 'en' : 'hi';
       return t('language_switched', session.language) + '\n\n' + t('main_menu', session.language);
+    case 'offers': case 'deals': case 'offer': case 'discount':
+      return buildOffersList();
+    case 'exchange': case 'trade':
+      session.state = 'EXCHANGE_SELECT';
+      return buildExchangeList();
     default:
       // Try smart FAQ
       const smartResult = smartFAQ.smartMatch(input);
@@ -290,11 +305,15 @@ function handleBrandSelection(session, input, lang) {
   leadFunnel.trackEvent(session.data._userId, 'PRODUCT_VIEW', { brand: brandKey });
   webhooks.triggerEvent('PRODUCT_ENQUIRY', { userId: session.data._userId, brand: brandKey });
 
-  let reply = `📱 *${brand.name} — Available Models:*\n\n`;
+  let reply = `${brand.brandEmoji} *${brand.name} — Available Models:*\n\n`;
   brand.models.forEach((model, i) => {
-    reply += `${i + 1}️⃣ *${model.name}* — ${model.storage}\n   💰 ₹${model.price.toLocaleString('en-IN')}\n\n`;
+    const save = model.price - model.offerPrice;
+    reply += `${i + 1}️⃣ *${model.name}* — ${model.storage}\n`;
+    reply += `   💰 ~~₹${model.price.toLocaleString('en-IN')}~~ *₹${model.offerPrice.toLocaleString('en-IN')}*`;
+    if (save > 0) reply += ` (Save ₹${save.toLocaleString('en-IN')})`;
+    reply += `\n   🎨 ${model.color} • ${model.chip}\n\n`;
   });
-  reply += "👉 Reply with a *number* to see details";
+  reply += "👉 Reply with a *number* to see full details";
   return reply;
 }
 
@@ -313,19 +332,38 @@ function handleModelSelection(session, lower, original) {
 
   leadFunnel.trackEvent(session.data._userId, 'PRODUCT_VIEW', { product: model.name, price: model.price });
 
-  return `${model.emoji} *${model.name}*\n\n` +
-    `💾 Storage: ${model.storage}\n` +
-    `💰 Price: *₹${model.price.toLocaleString('en-IN')}*\n\n` +
-    `✅ 100% Genuine & Authentic\n` +
-    `📦 COD Open Box Delivery\n` +
-    `🛡️ Full Manufacturer Warranty\n` +
-    `🚚 Pan-India Delivery\n\n` +
-    `What would you like to do?\n` +
-    `1️⃣ *Order Now* (COD)\n` +
-    `2️⃣ Back to Models\n` +
-    `3️⃣ Main Menu\n` +
-    `4️⃣ Talk to Agent\n` +
-    `💳 Type *EMI* for EMI options`;
+  const save = model.price - (model.offerPrice || model.price);
+  let reply = `${model.emoji} *${model.name}*\n\n`;
+  reply += `💾 Storage: ${model.storage}\n`;
+  reply += `🎨 Color: ${model.color || 'Multiple'}\n`;
+  reply += `📱 Display: ${model.display || '-'}\n`;
+  reply += `📸 Camera: ${model.camera || '-'}\n`;
+  reply += `⚡ Chip: ${model.chip || '-'}\n\n`;
+  if (save > 0) {
+    reply += `💰 MRP: ~~₹${model.price.toLocaleString('en-IN')}~~\n`;
+    reply += `🔥 Offer Price: *₹${model.offerPrice.toLocaleString('en-IN')}*\n`;
+    reply += `✨ You Save: ₹${save.toLocaleString('en-IN')}\n\n`;
+  } else {
+    reply += `💰 Price: *₹${model.price.toLocaleString('en-IN')}*\n\n`;
+  }
+  if (model.highlights && model.highlights.length) {
+    reply += `🌟 *Highlights:*\n`;
+    model.highlights.forEach(h => { reply += `  • ${h}\n`; });
+    reply += `\n`;
+  }
+  reply += `✅ 100% Genuine & Authentic\n`;
+  reply += `📦 COD Open Box Delivery\n`;
+  reply += `🛡️ Full Manufacturer Warranty\n`;
+  reply += `🚚 Pan-India Delivery\n\n`;
+  reply += `What would you like to do?\n`;
+  reply += `1️⃣ *Order Now* (COD)\n`;
+  reply += `2️⃣ Back to Models\n`;
+  reply += `3️⃣ Main Menu\n`;
+  reply += `4️⃣ Talk to Agent\n`;
+  reply += `💳 Type *EMI* for EMI options\n`;
+  reply += `♻️ Type *EXCHANGE* for trade-in value`;
+
+  return reply;
 }
 
 function handleProductAction(session, input, lang) {
@@ -591,6 +629,78 @@ function formatServiceability(result) {
     reply += `${c.logo} ${c.name}\n`;
   });
   reply += `\nType *MENU* for more options.`;
+  return reply;
+}
+
+// ========== Offers & Exchange ==========
+
+function buildOffersList() {
+  let reply = `🔥 *Today's Offers at Evaara*\n`;
+  reply += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+  offers.forEach((o, i) => {
+    reply += `${o.emoji} *${o.name}*\n`;
+    reply += `   ${o.description}\n`;
+    reply += `   Valid till: ${o.validTill}\n\n`;
+  });
+  reply += `━━━━━━━━━━━━━━━━━━━━\n`;
+  reply += `💡 _Offers auto-applied at checkout!_\n\n`;
+  reply += `👉 Type *BROWSE* to shop now\n`;
+  reply += `👉 Type *EXCHANGE* for trade-in deals`;
+  return reply;
+}
+
+function buildExchangeList() {
+  let reply = `♻️ *Exchange / Trade-In Program*\n`;
+  reply += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+  reply += `Get the best value for your old phone!\n\n`;
+  const entries = Object.values(exchangeValues);
+  entries.forEach((e, i) => {
+    reply += `${i + 1}. ${e.name} — Up to *₹${e.value.toLocaleString('en-IN')}*\n`;
+  });
+  reply += `\n💡 _+ Extra ₹3,000 Exchange Bonus this month!_\n\n`;
+  reply += `👉 Reply with a *number* for upgrade options\n`;
+  reply += `👉 Type *MENU* to go back`;
+  return reply;
+}
+
+function handleExchangeSelect(session, input) {
+  const entries = Object.values(exchangeValues);
+  const idx = parseInt(input) - 1;
+  if (isNaN(idx) || idx < 0 || idx >= entries.length) {
+    if (input.toLowerCase() === 'menu') {
+      session.state = 'MAIN_MENU';
+      return t('main_menu', session.language);
+    }
+    return "Please select a valid number (1-" + entries.length + ") or type *MENU*";
+  }
+
+  const old = entries[idx];
+  const bonus = 3000;
+  const totalValue = old.value + bonus;
+  session.state = 'MAIN_MENU';
+
+  // Build upgrade suggestions
+  const allModels = smartFAQ.getAllModels();
+  const upgrades = allModels.filter(m => m.price > totalValue).slice(0, 4);
+
+  let reply = `♻️ *Exchange Value: ${old.name}*\n\n`;
+  reply += `📱 Your Phone: ${old.name}\n`;
+  reply += `💰 Trade-in Value: *₹${old.value.toLocaleString('en-IN')}*\n`;
+  reply += `🎁 Exchange Bonus: *₹${bonus.toLocaleString('en-IN')}*\n`;
+  reply += `━━━━━━━━━━━━━━━━━━━━\n`;
+  reply += `✨ Total Benefit: *₹${totalValue.toLocaleString('en-IN')}*\n\n`;
+
+  if (upgrades.length > 0) {
+    reply += `📱 *Recommended Upgrades:*\n\n`;
+    upgrades.forEach(u => {
+      const effective = (u.offerPrice || u.price) - totalValue;
+      reply += `• *${u.name}* — ₹${(u.offerPrice || u.price).toLocaleString('en-IN')}\n`;
+      reply += `  After exchange: *₹${effective.toLocaleString('en-IN')}*\n\n`;
+    });
+  }
+
+  reply += `👉 Type *BROWSE* to explore products\n`;
+  reply += `👉 Type *AGENT* to arrange pickup`;
   return reply;
 }
 
