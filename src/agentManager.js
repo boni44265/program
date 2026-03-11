@@ -10,7 +10,10 @@ const defaultAgents = [
   { id: 'agent-001', name: 'Rahul Sharma', role: 'senior_agent', department: 'sales', status: 'online', skills: ['apple', 'samsung', 'pixel', 'bulk_orders'], maxConversations: 5 },
   { id: 'agent-002', name: 'Priya Patel', role: 'agent', department: 'support', status: 'online', skills: ['returns', 'warranty', 'delivery', 'complaints'], maxConversations: 5 },
   { id: 'agent-003', name: 'Amit Kumar', role: 'agent', department: 'sales', status: 'busy', skills: ['samsung', 'pixel', 'financing', 'cod'], maxConversations: 5 },
-  { id: 'agent-004', name: 'Sneha Reddy', role: 'team_lead', department: 'support', status: 'offline', skills: ['escalation', 'refunds', 'vip_customers'], maxConversations: 3 }
+  { id: 'agent-004', name: 'Sneha Reddy', role: 'team_lead', department: 'support', status: 'offline', skills: ['escalation', 'refunds', 'vip_customers'], maxConversations: 3 },
+  // Added new users/agents
+  { id: 'agent-005', name: 'Vikram Singh', role: 'agent', department: 'sales', status: 'online', skills: ['bulk_orders', 'b2b', 'corporate'], maxConversations: 4 },
+  { id: 'agent-006', name: 'Aisha Khan', role: 'agent', department: 'support', status: 'online', skills: ['warranty', 'repairs', 'general_enquiry'], maxConversations: 5 }
 ];
 
 // Initialize default agents
@@ -42,6 +45,24 @@ function setAgentStatus(agentId, status) {
   if (!agent) return null;
   agent.status = status;
   return agent;
+}
+
+// New agent functions
+function addAgent(agentData) {
+  if (agents.has(agentData.id)) return false;
+  agents.set(agentData.id, {
+    ...agentData,
+    activeConversations: [],
+    totalHandled: 0,
+    avgResponseTime: 0,
+    rating: 0,
+    joinedAt: new Date()
+  });
+  return agents.get(agentData.id);
+}
+
+function removeAgent(agentId) {
+  return agents.delete(agentId);
 }
 
 // Auto-assign conversation to best available agent
@@ -217,6 +238,7 @@ function getInboxStats() {
 
 module.exports = {
   getAgent, getAllAgents, getOnlineAgents, setAgentStatus,
+  addAgent, removeAgent,
   assignConversation, addAgentMessage, addCustomerMessage,
   resolveConversation, transferConversation,
   getConversation, getAllConversations, getActiveConversations,

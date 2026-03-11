@@ -3,6 +3,14 @@
 
 const customers = new Map();
 
+// Seed initial users
+function seedCustomers() {
+  updateCustomer('919876543210', { name: 'Arjun Verma', tags: new Set(['tech_enthusiast']), address: 'Mumbai' });
+  updateCustomer('918765432109', { name: 'Neha Sharma', tags: new Set(['weekend_shopper']), address: 'Delhi' });
+  recordPurchase('919876543210', { product: { name: 'Apple iPhone 14', price: 79900 } });
+}
+seedCustomers();
+
 function getOrCreateCustomer(phone) {
   if (!customers.has(phone)) {
     customers.set(phone, {
@@ -99,6 +107,16 @@ function getCustomersByTag(tag) {
   return getAllCustomers().filter(c => c.tags.includes(tag));
 }
 
+function deleteCustomer(phone) {
+  return customers.delete(phone);
+}
+
+function addCustomerNote(phone, noteText) {
+  const c = getOrCreateCustomer(phone);
+  c.notes.push({ text: noteText, time: new Date() });
+  return c;
+}
+
 function getAnalytics() {
   const all = getAllCustomers();
   const totalCustomers = all.length;
@@ -127,5 +145,7 @@ module.exports = {
   getSegmentCounts,
   getCustomersBySegment,
   getCustomersByTag,
+  deleteCustomer,
+  addCustomerNote,
   getAnalytics
 };
