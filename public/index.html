@@ -426,7 +426,7 @@ tr:hover td { background:rgba(255,255,255,0.03); }
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-const userId = 'demo-' + Math.random().toString(36).substring(2, 8);
+let userId = 'demo-' + Math.random().toString(36).substring(2, 8);
 let soundEnabled = true;
 let msgCount = 0;
 document.getElementById('sessionId').textContent = userId;
@@ -825,7 +825,7 @@ function renderChatHistory(data) {
       '<td><b>' + s.messageCount + '</b> <span style="color:var(--wa-text2);font-size:11px">(' + s.historyLength + ' in log)</span></td>' +
       '<td>' + (s.language === 'hi' ? '🇮🇳 Hindi' : '🇬🇧 English') + '</td>' +
       '<td style="font-size:12px;color:var(--wa-text2)">' + ago + '</td>' +
-      '<td><button class="btn btn-primary" style="padding:4px 12px;font-size:11px" onclick="viewChatHistory(\'' + esc(s.userId).replace(/'/g, "\\'") + '\')">View</button></td></tr>';
+      '<td><button class="btn btn-primary" style="padding:4px 12px;font-size:11px" onclick="viewChatHistory(\'' + esc(s.userId).replace(/'/g, "\\'") + '\')">View</button> <button class="btn btn-gold" style="padding:4px 12px;font-size:11px" onclick="connectToSession(\'' + esc(s.userId).replace(/'/g, "\\'") + '\')">Connect</button></td></tr>';
   }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--wa-text2)">No sessions yet. Start a chat!</td></tr>';
 }
 
@@ -849,6 +849,30 @@ async function viewChatHistory(uid) {
     }).join('') || '<p style="color:var(--wa-text2);text-align:center">No messages in this session</p>';
     container.scrollTop = container.scrollHeight;
   } catch (e) { toast('Error loading history', 'error'); }
+}
+
+async function connectToSession(uid) {
+  try {
+    var res = await fetch('/api/chat/history/' + encodeURIComponent(uid));
+    if (!res.ok) return toast('Session not found', 'error');
+    var data = await res.json();
+    userId = uid;
+    document.getElementById('sessionId').textContent = userId;
+    chatMessages.innerHTML = '<div class="date-sep"><span>Today</span></div>';
+    document.getElementById('quickReplies').innerHTML = '';
+    msgCount = data.messageCount;
+    document.getElementById('msgCount').textContent = msgCount;
+    data.history.forEach(function(m) {
+      var div = document.createElement('div');
+      div.className = 'msg ' + (m.role === 'bot' ? 'bot' : 'user');
+      var time = new Date(m.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      var tick = m.role === 'user' ? '<span class="read-tick">&#10003;&#10003;</span>' : '';
+      div.innerHTML = formatText(m.text) + '<div class="msg-time">' + time + ' ' + tick + '</div>';
+      chatMessages.appendChild(div);
+    });
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    toast('Connected to session: ' + uid, 'success');
+  } catch (e) { toast('Error connecting to session', 'error'); }
 }
 
 function timeAgo(date) {
